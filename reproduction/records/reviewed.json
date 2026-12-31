@@ -1,0 +1,207 @@
+{
+  "raw_alerts": [
+    "GaussianFoundations.Orbits.exists_pow BLOCK-review-side-module",
+    "GaussianFoundations.Statement.IdelicRiemannHypothesis._proof_1 BLOCK-review-RH-symbol"
+  ],
+  "review": {
+    "GaussianFoundations.Statement.IdelicRiemannHypothesis._proof_1": {
+      "alert": "BLOCK-review-RH-symbol",
+      "contract": "HPReview.Normality",
+      "isolated_replay": true,
+      "nodes": 37203,
+      "additional_project_constants": [],
+      "shortest_path": "GaussianFoundations.Join.weilBound -P-> GaussianFoundations.Theta.weilBound -P-> GaussianFoundations.HeckeCharacters₂.instPrimeFacts -P-> GaussianFoundations.HeckeCharacters₂.equidistribution -P-> GaussianFoundations.HeckeCharacters₂.res -V-> GaussianFoundations.HeckeCharacters₂.exists_matches -P-> GaussianFoundations.Statement.IdelicRiemannHypothesis._proof_1"
+    },
+    "GaussianFoundations.Orbits.exists_pow": {
+      "alert": "BLOCK-review-side-module",
+      "contract": "HPReview.PositivePower",
+      "isolated_replay": true,
+      "nodes": 10605,
+      "additional_project_constants": [
+        "GaussianFoundations.Flow.carrier",
+        "GaussianFoundations.Flow",
+        "GaussianFoundations.Flow.group",
+        "GaussianFoundations.Flow.pos",
+        "GaussianFoundations.Flow.mk",
+        "GaussianFoundations.Flow.pos_mul",
+        "GaussianFoundations.Flow.posHom",
+        "GaussianFoundations.Flow.pos_zpow"
+      ],
+      "shortest_path": "GaussianFoundations.Join.weilBound -P-> GaussianFoundations.codesGiveWeil -P-> GaussianFoundations.Curve.weilInequality -P-> GaussianFoundations.Curve.IsBump.weil -P-> GaussianFoundations.Curve.exists_orbit -P-> GaussianFoundations.Orbits.exists_pow"
+    }
+  },
+  "unresolved": [],
+  "groups": {
+    "total": {
+      "root": "HPGen.Gln.assembled",
+      "nodes": 117028,
+      "kinds": {
+        "thm": 93061,
+        "def": 20070,
+        "ind": 1730,
+        "ctor": 1859,
+        "rec": 297,
+        "ax": 3,
+        "quot": 4,
+        "opaque": 4
+      },
+      "edges": {
+        "type": 1860272,
+        "value": 3671201,
+        "kernel": 11989
+      },
+      "modules": 3507,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "named_RH_definition_reached": false,
+      "Join_reached": true,
+      "RH_shape": [
+        "HPGen.Spectral",
+        "HPGen.Axis.spectral",
+        "HPGen.zeta_critical_all"
+      ],
+      "named_RH_review": [
+        "GaussianFoundations.Statement.IdelicRiemannHypothesis._proof_1"
+      ]
+    },
+    "Join": {
+      "root": "GaussianFoundations.Join.weilBound",
+      "nodes": 111880,
+      "kinds": {
+        "thm": 88731,
+        "def": 19375,
+        "ind": 1676,
+        "ctor": 1804,
+        "rec": 283,
+        "ax": 3,
+        "quot": 4,
+        "opaque": 4
+      },
+      "edges": {
+        "type": 1736119,
+        "value": 3415237,
+        "kernel": 11493
+      },
+      "modules": 3353,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "named_RH_definition_reached": false,
+      "Join_reached": true,
+      "RH_shape": [],
+      "named_RH_review": [
+        "GaussianFoundations.Statement.IdelicRiemannHypothesis._proof_1"
+      ]
+    },
+    "HPGen": {
+      "root": "HPGen.fromClosure",
+      "nodes": 63760,
+      "kinds": {
+        "thm": 49773,
+        "ind": 1068,
+        "def": 11534,
+        "ctor": 1160,
+        "rec": 216,
+        "ax": 3,
+        "quot": 4,
+        "opaque": 2
+      },
+      "edges": {
+        "type": 878508,
+        "value": 1584182,
+        "kernel": 7272
+      },
+      "modules": 2041,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "named_RH_definition_reached": false,
+      "Join_reached": false,
+      "RH_shape": [
+        "HPGen.Spectral",
+        "HPGen.Axis.spectral",
+        "HPGen.zeta_critical_all"
+      ],
+      "named_RH_review": []
+    },
+    "closure": {
+      "root": "HPGen.Gln.actualClosure",
+      "nodes": 75232,
+      "kinds": {
+        "thm": 58758,
+        "def": 13788,
+        "ind": 1172,
+        "ctor": 1270,
+        "rec": 235,
+        "ax": 3,
+        "quot": 4,
+        "opaque": 2
+      },
+      "edges": {
+        "type": 1035301,
+        "value": 1797107,
+        "kernel": 7970
+      },
+      "modules": 2377,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "named_RH_definition_reached": false,
+      "Join_reached": false,
+      "RH_shape": [],
+      "named_RH_review": []
+    },
+    "conditional": {
+      "root": "HPGen.Gln.actualComplete",
+      "nodes": 82890,
+      "kinds": {
+        "thm": 65284,
+        "def": 14758,
+        "ind": 1241,
+        "ctor": 1343,
+        "rec": 255,
+        "ax": 3,
+        "quot": 4,
+        "opaque": 2
+      },
+      "edges": {
+        "type": 1214383,
+        "value": 2146551,
+        "kernel": 8740
+      },
+      "modules": 2582,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "named_RH_definition_reached": false,
+      "Join_reached": false,
+      "RH_shape": [
+        "HPGen.Spectral",
+        "HPGen.Axis.spectral",
+        "HPGen.zeta_critical_all"
+      ],
+      "named_RH_review": []
+    }
+  },
+  "join_does_not_reach": [
+    "riemannZeta",
+    "completedRiemannZeta",
+    "completedRiemannZeta₀",
+    "RiemannHypothesis",
+    "HPGen.zeta_critical_all",
+    "HPGen.centerXi_ne_off_axis"
+  ],
+  "raw_report_sha256": "69ef36001c2f0f1dceb058eaccdfe651347f4fd25b34640a66e5af0e5ba4ac06",
+  "kernel_sha256": "74bd0db8a1faf692816b816b9517585dc63277f8b4edd91cf48ea977286aa5ed"
+}

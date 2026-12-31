@@ -1,0 +1,25 @@
+{
+  "command": "python reproduction/reproduce.py check --packages <pinned packages> --lean <native Lean executable> --lib <reference lib> --work <empty work directory>",
+  "exit_code": 0,
+  "compiler_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "original_objects_checked": 647,
+  "scope": "Downstream compilation and import only. The 647-module kernel replay has its own earlier record.",
+  "input_sha256": {
+    "lean/independent/Arithmetic.lean": "c950b25efb6bee4991584ae6d2cbb5060cff43344874c636e0726004c8bb0f95",
+    "lean/independent/Probe.lean": "bbbd89974530cd53082b590c1fded6efcad1d507cb4d33ced954a4646e53bdc6",
+    "lean/independent/Release.lean": "48e1bb8942fc84f44c7088b2b318bea7226b2b98e0b7a9f5dec0d9d8d67f3284",
+    "reproduction/Check.lean": "138d994f639ed653c65cce3d038f7ab220259286f909808c925f927820c91bbf",
+    "reproduction/reproduce.py": "d1f73d019ce7cc5af8b6cab472e6cdf881cc0f1b19febc658d2977eb3985d6b9"
+  },
+  "log_sha256": {
+    "Arithmetic.log": "94c81f021b3112eb4cf71760de8ebbd8b131c3fb182458a7c21fadb1ca5a6282",
+    "Probe.log": "8bebf592d3768e0098670417a26db80d287b431a34406a9b31289d707f6c068b",
+    "Release.log": "290b3cf2400e26a9f5ca6d16e5788b782be37c069195b089e6258085fa5bdd49",
+    "Check.log": "9e241d0bdf13045ba1acc040bbabd12bfc24bd40cc3837f8d28043e128c6d8cf"
+  },
+  "downstream_olean_sha256": {
+    "Arithmetic": "8569b00661c12446358d771929ebb8aff3bd6804b03c36a84b38523b1c48c19c",
+    "Probe": "ede919169322e42b79c3cacfb006f54158a94255c6538bf638d7d2323bbe7107",
+    "Release": "a525f79b216fcaf26ea0601a3fedc716c2b974c1f6780e9299248d637316f18f"
+  }
+}

@@ -1,0 +1,8 @@
+Arithmetic truncations N=20000, M=400000. Synthetic checks start at (23).
+(20) integer and prime-power m                 max abs error 5.551e-17    tolerance 1.0e-12
+(21) Riesz integral and integer m              max abs error 4.297e-11    tolerance 1.0e-09
+(22) common input Gram, 16 pairs               max abs error 4.092e-12    tolerance 1.0e-10
+(23) finite single layer, including b=-a       max abs error 3.433e-16    tolerance 1.0e-13
+(24) shifted inverse square                    max abs error 5.551e-17    tolerance 1.0e-14
+(25) finite trace                              max abs error 4.441e-16    tolerance 1.0e-13
+(26) finite determinant                        max abs error 1.443e-15    tolerance 1.0e-12

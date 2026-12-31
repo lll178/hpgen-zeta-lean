@@ -1,0 +1,1579 @@
+--- a/GaussianModel/Foundations/LinearAlgebra/Basic.lean
++++ b/GaussianModel/Foundations/LinearAlgebra/Basic.lean
+@@ -87,7 +87,7 @@
+   coe X := X.group
+   coe_injective := by rintro ⟨X, _⟩ ⟨Y, _⟩ h; congr; exact SetLike.coe_injective h
+ 
+-instance : PartialOrder (L.Sub ι) := .ofSetLike (L.Sub ι) (ι → L.M)
++instance : PartialOrder (L.Sub ι) := .ofSetLike (L.Sub ι)
+ 
+ instance : AddSubgroupClass (L.Sub ι) (ι → L.M) where
+   add_mem {X} := X.group.add_mem
+--- a/GaussianModel/Foundations/Classes/GeneratedClasses.lean
++++ b/GaussianModel/Foundations/Classes/GeneratedClasses.lean
+@@ -128,7 +128,7 @@
+ theorem closed_top : (⊤ : Class L).Closed := fun _ _ => isClosed_univ
+ theorem Closed.inf (c : P.Closed) (c' : Q.Closed) : (P ⊓ Q).Closed := fun ι _ => (c ι).inter (c' ι)
+ theorem closed_iInf {P : I → Class L} (c : ∀ i, (P i).Closed) : (⨅ i, P i).Closed := fun ι _ => by
+-  convert isClosed_iInter fun i => c i ι; ext; simp
++  convert isClosed_iInter (fun i => c i ι) using 1; ext; simp
+ theorem Closed.of_tendsto (c : P.Closed) {T : Type*} {l : Filter T} [l.NeBot] {Y : T → L.Sub ι} (t : Tendsto Y l (𝓝 X))
+     (h : ∀ᶠ n in l, P (Y n)) : P X := (c ι).mem_of_tendsto t h
+ theorem Closed.of_dist (c : P.Closed) (h : ∀ ε > 0, ∃ Y, P Y ∧ dist X Y < ε) : P X := c.closure_eq ▸ closure_iff.2 h
+@@ -138,7 +138,7 @@
+ theorem closed_equalizer [Ranked L'] (φ ψ : Emb L L') : (equalizer φ.toHom ψ.toHom).Closed := fun _ _ => isClosed_eq φ.continuous ψ.continuous
+ 
+ theorem closure_induction {p : L.Sub ι → Prop} (h : P.closure X) (closed : IsClosed {X | p X}) (mem : ∀ X, P X → p X) : p X :=
+-  closure_minimal (t := {X | p X}) mem closed h
++  closure_minimal (s := {Y | P Y}) (t := {X | p X}) (fun ⦃y⦄ hy => mem y hy) closed h
+ 
+ def span (C : Class L) (A : ∀ g, L.Sub (σ g)) : Class L := (C.adjoin A).closure
+ 
+--- a/GaussianModel/Foundations/Sites/Supports.lean
++++ b/GaussianModel/Foundations/Sites/Supports.lean
+@@ -203,7 +203,7 @@
+     ∃ S : Set Site, S.Countable ∧ ∀ X ∈ F, On S X := by
+   obtain ⟨D, c, h⟩ := hF
+   obtain ⟨S, c, o⟩ := Site.exists_large ((eventually_countable_ball c).2 fun X _ => eventually_on X)
+-  exact ⟨S, c, fun X hX => closure_minimal o (On.closed S ι) (h hX)⟩
++  exact ⟨S, c, fun X hX => closure_minimal (fun ⦃i⦄ hi => o i hi) (On.closed S ι) (h hX)⟩
+ 
+ theorem exists_on_of_continuous [TopologicalSpace α] [TopologicalSpace.SeparableSpace α] {X : α → L.Sub ι} (hX : Continuous X) :
+     ∃ S : Set Site, S.Countable ∧ ∀ a, On S (X a) := by
+--- a/GaussianModel/Foundations/Classes/PartialEmbeddings.lean
++++ b/GaussianModel/Foundations/Classes/PartialEmbeddings.lean
+@@ -143,7 +143,7 @@
+ 
+ theorem closed_range [Complete L] (c : P.Closed) : φ.range.Closed := fun ι _ => by
+   have := (c ι).completeSpace_coe
+-  convert (Isometry.of_dist_eq (f := fun X : {X : L.Sub ι | P X} => φ X.1) fun X Y => φ.dist_eq X.2 Y.2).isClosedEmbedding.isClosed_range
++  convert (Isometry.of_dist_eq (f := fun X : {X : L.Sub ι | P X} => φ X.1) fun X Y => φ.dist_eq X.2 Y.2).isClosedEmbedding.isClosed_range using 1
+   ext; simp [PHom.range_apply]
+ 
+ theorem closed_preimage (c : P.Closed) (c' : P'.Closed) : (φ.preimage P').Closed := fun ι _ =>
+--- a/GaussianModel/Foundations/Curve/GenericPoint.lean
++++ b/GaussianModel/Foundations/Curve/GenericPoint.lean
+@@ -89,7 +89,7 @@
+     ∀ᶠ y in l, ∀ b ∈ S, p y b := by
+   obtain ⟨T, m, n, d⟩ := s.exists_countable_dense_subset
+   filter_upwards [closed, (eventually_countable_ball n).2 fun b hb => h b (m hb)] with y closed h b hb
+-  exact closure_minimal h closed (d hb)
++  exact closure_minimal (s := T) (t := {b | p y b}) (fun ⦃x⦄ hx => h x hx) closed (d hb)
+ 
+ theorem _root_.GaussianFoundations.eventually_closed {α β : Type*} [PseudoMetricSpace β] [SeparableSpace β] {l : Filter α} [CountableInterFilter l]
+     {p : α → β → Prop} (closed : ∀ᶠ y in l, IsClosed {b | p y b}) (h : ∀ b, ∀ᶠ y in l, p y b) : ∀ᶠ y in l, ∀ b, p y b := by
+--- a/GaussianModel/Foundations/Places/Length.lean
++++ b/GaussianModel/Foundations/Places/Length.lean
+@@ -82,7 +82,11 @@
+   simp only [Places.lenTo, ← integral_indicator measurableSet_Ioc]
+   refine (StronglyMeasurable.integral_prod_right (Measurable.stronglyMeasurable ?_)).measurable
+   exact Measurable.indicator (s := {p : α × ℝ | 0 < p.2 ∧ p.2 ≤ a p.1}) (f := fun p => Nat.card ι - tail F (v p.1) p.2) (by fun_prop)
+-    ((measurableSet_lt measurable_const measurable_snd).inter (measurableSet_le measurable_snd (by fun_prop)))
++    (by
++      change MeasurableSet ({p : α × ℝ | (0 : ℝ) < p.2} ∩ {p | p.2 ≤ a p.1})
++      apply MeasurableSet.inter
++      · exact measurableSet_lt measurable_const measurable_snd
++      · exact measurableSet_le measurable_snd (ha.comp measurable_fst))
+ 
+ theorem lenTo_sub_le_rk (F : L.Sheaf ι) (v) (h : a ≤ b) : lenTo F v b - lenTo F v a ≤ rk (sat F) * (b - a) := by
+   rw [← lenTo_max_zero F v a, ← lenTo_max_zero F v b, mul_comm]
+@@ -130,7 +134,7 @@
+   obtain ha | ha := le_total a 0
+   · exact (mul_nonpos_of_nonneg_of_nonpos (by simp) ha).trans (add_nonneg (by simp) (by simp))
+   have : ∫ b in Ioc 0 a, (tail F v b - sheafCorank F) ≤ locLen F v := setIntegral_mono_set h (.of_forall fun a => sub_nonneg.2 (corank_le_tail F v a)) 
+-    (Ioc_subset_Ioi_self : Ioc 0 a ⊆ _).eventuallyLE
++    (Filter.Eventually.of_forall fun _ hmem => hmem.1)
+   rw [integral_sub (integrableOn_tail ..) (integrable_const _)] at this
+   simp [ha, sheafCorank] at this
+   rw [lenTo_eq F v ha]; linarith
+--- a/GaussianModel/Foundations/Curve/GenericPointExistence.lean
++++ b/GaussianModel/Foundations/Curve/GenericPointExistence.lean
+@@ -90,7 +90,7 @@
+ 
+ theorem frequently_pure : ∃ᶠ y in c.generic, volume (y.Ω .univ) ≠ 0 := by
+   simpa [Point.Ω, Point.Pure] using c.frequently (p := fun Y => volume {v : L.Place | ∃ s, ∀ z, val v (c.A z) = val v (Y (z * s))} ≠ 0)
+-    fun D G l d g => (c.exists_generic D G l d g).imp fun Y h => ⟨h.1, nonempty_of_measure_ne_zero h.2, h.2⟩
++    fun D G l d g => (c.exists_generic D G l d g).imp fun Y h => ⟨h.1, (nonempty_of_measure_ne_zero h.2).elim (fun v hv => ⟨v, hv⟩), h.2⟩
+ 
+ instance : c.generic.NeBot := ⟨fun h => by simpa [h] using c.frequently_pure⟩
+ instance : Nonempty c.Point := c.generic.nonempty_of_neBot
+--- a/GaussianModel/Foundations/Graphs/Excess.lean
++++ b/GaussianModel/Foundations/Graphs/Excess.lean
+@@ -69,7 +69,7 @@
+ @[simp] theorem excessUpToDepth_zero (X Y : L.Sub ι) (v) : excessUpToDepth X Y v 0 = 0 := by simp [excessUpToDepth]
+ 
+ theorem monotone_excessUpToDepth (X Y : L.Sub ι) (v) : Monotone (excessUpToDepth X Y v) := fun _ _ l =>
+-  setIntegral_mono_set (integrableOn_excessAtDepth ..) (.of_forall fun _ => excAt_nonneg ..) (Ioc_subset_Ioc_right l).eventuallyLE
++  setIntegral_mono_set (integrableOn_excessAtDepth ..) (.of_forall fun _ => excAt_nonneg ..) (Filter.Eventually.of_forall fun _ hx => ⟨hx.1, hx.2.trans l⟩)
+ 
+ theorem excessUpToDepth_le_mul (X Y : L.Sub ι) (v) (h : 0 ≤ a) : excessUpToDepth X Y v a ≤ a * excessAtDepth X Y v a :=
+   (setIntegral_mono_on (integrableOn_excessAtDepth ..) (integrable_const _) measurableSet_Ioc fun _ m => monotone_excAt X Y v m.2).trans (by simp [h])
+--- a/GaussianModel/Foundations/Graphs/Boxes/LimitFormula.lean
++++ b/GaussianModel/Foundations/Graphs/Boxes/LimitFormula.lean
+@@ -72,7 +72,7 @@
+   have : Nonempty T := ⟨⟨0, .zero⟩⟩
+   obtain ⟨g, d⟩ := TopologicalSpace.exists_dense_seq T
+   refine ⟨fun n => g n, fun n => (g n).2, fun f h ε hε => (d.exists_mem_open (isOpen_induced (isOpen_ball (x := h.2.toL1) (ε := ε)))
+-    ⟨⟨f, h⟩, mem_ball_self hε⟩).imp fun n => lt_of_eq_of_lt (b := dist (g n).2.2.toL1 h.2.toL1) ?_⟩
++    ⟨⟨f, h⟩, by change h.2.toL1 ∈ ball h.2.toL1 ε; exact mem_ball_self hε⟩).imp fun n => lt_of_eq_of_lt (b := dist (g n).2.2.toL1 h.2.toL1) ?_⟩
+   rw [dist_eq_norm', ← Integrable.toL1_sub, L1.norm_of_fun_eq_integral_norm]; rfl
+ 
+ theorem Bounds.eventually {α : Type*} {l : Filter α} [CountableInterFilter l] {Λ : α → (Z → ℝ) → (Z → ℝ) → (Z → ℝ) → ℝ} (B : ∀ᶠ y in l, Bounds (Λ y))
+--- a/GaussianModel/Foundations/Orbits/Integrals.lean
++++ b/GaussianModel/Foundations/Orbits/Integrals.lean
+@@ -100,6 +100,7 @@
+   rw [Z.pos_mul, Z.pos_inv] at this
+   linarith [(abs_le.1 (b _ (subset_tsupport _ n.1))).2]
+ 
++set_option maxHeartbeats 2400000 in
+ theorem crossings_of_bezout {Γ : Type*} {τ : Γ → Z} (pos : ∀ γ, 0 < Z.pos (τ γ)) (n : ∀ σ, 0 ≤ ψ σ) (ne : ψ ≠ 0) {C D μ : ℝ} (C₀ : 0 ≤ C)
+     (le : ∀ h > 0, ∀ z, (∀ σ, ψ σ = 0 ∨ ψ (σ * z⁻¹) = 0) → ∀ (s : Finset Γ) (j : Γ → ℕ),
+       ∑ γ ∈ s, Z.pos (τ γ) * ∫ σ in tsupport ψ, crossing C ψ (fun σ => h * ψ (σ * z⁻¹)) (τ γ ^ j γ) σ ≤
+@@ -108,7 +109,7 @@
+   · obtain ⟨σ, ne⟩ := Function.ne_iff.1 ne
+     exact Continuous.integral_pos_of_hasCompactSupport_nonneg_nonzero (x := σ) (by fun_prop) k.mul_left.mul_right
+       (fun σ => mul_nonneg (mul_nonneg (Z.exp_pos σ).le (n σ)) (n _)) (by simpa [(Z.exp_pos σ).ne'] using ne)
+-  obtain ⟨R, b⟩ := IsCompact.bddAbove_image (f := fun u => 2 * C * Z.exp u⁻¹ * corr ψ 1) (hasCompactSupport_weightedAutocorrelation k) (by fun_prop)
++  obtain ⟨R, b⟩ := IsCompact.bddAbove_image (f := fun u => 2 * C * Z.exp u⁻¹ * corr ψ 1) (hasCompactSupport_weightedAutocorrelation k) ((continuous_const.mul (Z.continuous_exp.comp continuous_inv)).mul continuous_const).continuousOn
+   obtain ⟨E, E₀, RE, DE⟩ := ((eventually_ge_atTop (0 : ℝ)).and ((eventually_ge_atTop R).and (eventually_ge_atTop (3 * μ ^ 2 + 2 * D)))).exists
+   refine ⟨E, E₀, ?_⟩
+   filter_upwards [eventually_disjoint k, tendsto_exp.eventually_ge_atTop 1] with z d one s j m
+--- a/GaussianModel/Foundations/Orbits/ExactReturn.lean
++++ b/GaussianModel/Foundations/Orbits/ExactReturn.lean
+@@ -30,10 +30,12 @@
+ theorem exists_period (L₀ : 0 < L) (h : ∀ u ∈ H, |Z.pos u| ≤ L → u = 1) (ne : H ≠ ⊥) : ∃ τ, L < Z.pos τ ∧ H = zpowers τ := by
+   let A : AddSubgroup ℝ := (H.map Z.posHom).toAddSubgroup'
+   have mem t : t ∈ A ↔ ∃ u ∈ H, Z.pos u = t := .rfl
+-  obtain ⟨a, e⟩ := AddSubgroup.cyclic_of_isolated_zero (H := A) L₀ <| Set.disjoint_left.2 fun t m ⟨p, q⟩ => by
++  have cy := AddSubgroup.cyclic_of_isolated_zero (H := A) L₀ <| Set.disjoint_left.2 fun t m ⟨p, q⟩ => by
+     obtain ⟨u, n, rfl⟩ := (mem t).1 m
+     simp [h u n (by rw [abs_of_pos p]; exact q.le)] at p
+-  rw [← AddSubgroup.zmultiples_eq_closure, ← zmultiples_abs] at e
++  obtain ⟨a, e⟩ := A.isAddCyclic_iff_exists_zmultiples_eq.mp cy
++  replace e := e.symm
++  rw [← zmultiples_abs] at e
+   obtain ⟨τ, m, p⟩ := (mem |a|).1 (by simp [e])
+   have : H = zpowers τ := le_antisymm (fun u n => by
+     obtain ⟨k, q⟩ := AddSubgroup.mem_zmultiples_iff.1 (e ▸ (mem _).2 ⟨u, n, rfl⟩)
+--- a/GaussianModel/Foundations/Orbits/Converse.lean
++++ b/GaussianModel/Foundations/Orbits/Converse.lean
+@@ -72,6 +72,7 @@
+   simp only [div_one] at this
+   simp only [mul_left_comm _ (f u), integral_const_mul, this, Flow.exp, mul_assoc]
+ 
++set_option maxHeartbeats 2400000 in
+ theorem sparse_rest (e : ∫ u, Z.exp u * f u = m) (rh : π.Riemann) {U : Set Γ} (one : ∀ γ ∈ U, 1 ≤ Z.pos (τ γ))
+     (le : ∃ C, ∀ᶠ z in comap Z.pos atTop, ∀ (s : Finset Γ) (r : Finset π.P), ↑s ⊆ U →
+       ∑ γ ∈ s, Z.pos (τ γ) * f (τ γ * z⁻¹) + ∑ p ∈ r, Z.pos (π.cls p) * f (π.cls p * z⁻¹) ≤ m * Z.exp z + C * √(Z.exp z)) :
+--- a/GaussianModel/Foundations/CodesAndCurves/RichnessConsequences.lean
++++ b/GaussianModel/Foundations/CodesAndCurves/RichnessConsequences.lean
+@@ -51,7 +51,7 @@
+     obtain ⟨V, hV, H⟩ := exists_congruent_family h hs e
+     obtain ⟨t, ht, l⟩ := exists_le_exp z
+     have hB : Bdl (B z) := Bdl.pi fun a => by simpa using hA.bdl _
+-    filter_upwards [mem_cocountable.2 ((hV.smul fun _ => ht.le).summable hB hK.1).countable_support] with i (hi : _ = _)
++    filter_upwards [show {i | loss (t • V i) (B z) K = 0} ∈ cocountable from mem_cocountable.2 ((hV.smul fun _ => ht.le).summable hB hK.1).countable_support] with i (hi : _ = _)
+     have hY : Neutral (Y i z) := Neutral.pi fun a => by simpa using (p i).fits.neutral _
+     have d := (H i).1.smul ht
+     have h1 : lenDist (t • V i) (B z) (Y i z) ≤ ddeg (t • V i) * (Fintype.card α * ε) := by
+--- a/GaussianModel/Foundations/Flag/MonotoneFunctions.lean
++++ b/GaussianModel/Foundations/Flag/MonotoneFunctions.lean
+@@ -120,7 +120,7 @@
+ 
+ def ind (Y : α) : Flag α := by
+   refine ofVar (P := volume.restrict (Ioc 0 (rk (⊤ : α)))) (X := (Iic (rk Y)).indicator fun _ => 1)
+-    (fun t => if t ≤ 0 then ⊤ else if t ≤ 1 then Y else ⊥) (fun s t l => ?_) ((memLp_const 1).indicator measurableSet_Iic) (by simp) fun t => ?_
++    (fun t => if t ≤ 0 then ⊤ else if t ≤ 1 then Y else ⊥) (fun s t l => ?_) ((memLp_const 1).indicator (measurableSet_Iic (a := rk Y)).nullMeasurableSet) (by simp) fun t => ?_
+   · dsimp only; split_ifs <;> first | (exfalso; linarith) | simp
+   · simp only [indicator_apply, mem_Iic]; split_ifs with h h'
+     · rw [show {ω : ℝ | t ≤ if ω ≤ rk Y then 1 else 0} = univ by grind]; simp
+--- a/GaussianModel/Foundations/Places/Ideal/IdealsToPlaces.lean
++++ b/GaussianModel/Foundations/Places/Ideal/IdealsToPlaces.lean
+@@ -64,7 +64,8 @@
+   let M := AddSubmonoid.closure C
+   have : Countable M := by
+     have := c.to_subtype
+-    rw [show M = _ from AddSubmonoid.closure_eq_mrange C]; exact (countable_range (ι := List C) _).to_subtype
++    rw [show M = _ from AddSubmonoid.closure_eq_mrange C]
++    exact (countable_range (FreeAddMonoid.lift (Subtype.val : C → IdealMonoid₂ Λ))).to_subtype
+   filter_upwards [ae_all_iff.2 fun p : (M × M) × M × M => l (d p.1.1 p.1.2) (d p.2.1 p.2.2), ae_all_iff.2 fun J : M => ae_ord_ne_top J.1] with v l f
+   have r a (ha : a ∈ AddSubgroup.closure ((depth · v) '' C)) : ∃ J K : M, depth J.1 v = depth K.1 v + a := by
+     induction ha using AddSubgroup.closure_induction with
+@@ -122,7 +123,11 @@
+     refine (StronglyMeasurable.integral_prod_right (Measurable.stronglyMeasurable ?_)).measurable
+     exact Measurable.indicator (s := {x : (Spot Λ × ℝ) × ℝ | 0 < x.2 ∧ x.2 ≤ x.1.2}) (f := fun x => σ x.1.1 x.2)
+       (h.measurable.comp (f := fun x : (Spot Λ × ℝ) × ℝ => (x.1.1, x.2)) (by fun_prop))
+-      ((measurableSet_lt measurable_const measurable_snd).inter (measurableSet_le measurable_snd (by fun_prop)))
++      (by
++        change MeasurableSet ({x : (Spot Λ × ℝ) × ℝ | 0 < x.2} ∩ {x | x.2 ≤ x.1.2})
++        apply MeasurableSet.inter
++        · exact measurableSet_lt measurable_const measurable_snd
++        · exact measurableSet_le measurable_snd (measurable_snd.comp measurable_fst))
+   refine (i.pos_part.const_mul c).mono' (m.comp_aemeasurable (aemeasurable_id.prodMk i.aemeasurable)).aestronglyMeasurable (.of_forall fun v => ?_)
+   simpa [prim] using norm_setIntegral_le_of_norm_le_const (μ := volume) (s := Ioc 0 (J v)) (f := σ v) (by simp) fun a _ => k v a
+ 
+@@ -179,12 +184,13 @@
+   filter_upwards [r (n.insert K), ae_ord_ne_top K] with v r f z
+   have m J (k : J ∈ insert K C) : depth J v ∈ AddSubgroup.closure ((depth · v) '' insert K C) := AddSubgroup.subset_closure ⟨J, k, rfl⟩
+   generalize AddSubgroup.closure ((depth · v) '' insert K C) = G at r m
+-  obtain d | ⟨u, rfl⟩ := G.dense_or_cyclic
++  obtain d | cyc := G.dense_or_isCyclic
+   · have k a (p : 0 ≤ a) : a ∈ _root_.closure (Ioi 0 ∩ (G : Set ℝ)) :=
+       closure_minimal (d.open_subset_closure_inter isOpen_Ioi) isClosed_closure (by simpa)
+     exact .inl fun a p b q => (c v).closure_subset (map_mem_closure₂ (f := Prod.mk) continuous_id (k a p) (k b q)
+       fun a p b q => r a p.2 b q.2 p.1.le q.1.le)
+-  · rw [← zmultiples_eq_closure, ← zmultiples_abs] at r m
++  · obtain ⟨u, hu⟩ := G.isAddCyclic_iff_exists_zmultiples_eq.mp cyc
++    rw [← hu, ← zmultiples_abs] at r m
+     have q : 0 < |u| := abs_pos.2 fun e => by simpa [e, depth, ENNReal.toReal_eq_zero_iff, z, f] using m K (.inl rfl)
+     exact .inr ⟨_, q, s v _ q fun J k => m J (.inr k), fun n => r _ ⟨n, by simp⟩ _ (mem_zmultiples _) (by positivity) q.le⟩
+ 
+--- a/GaussianModel/Foundations/Places/Ideal/LatticeOrder.lean
++++ b/GaussianModel/Foundations/Places/Ideal/LatticeOrder.lean
+@@ -90,7 +90,7 @@
+   · refine (continuous_integral { h with continuous := fun _ => h.continuous q } (ENNReal.continuous_truncateToReal (t := .ofReal a) (by simp))).congr fun v => ?_
+     rw [k, ← integral_toReal (by fun_prop) (by simp)]; simp [ENNReal.truncateToReal, min_comm]
+   · filter_upwards [s.2 v u z] with e ⟨j, (he : j • u = e.toReal)⟩
+-    refine propext ⟨(ENNReal.ofReal_le_ofReal m.1).trans_lt, fun (l : _ < e) => (?_ : _ < e)⟩
++    refine ⟨(ENNReal.ofReal_le_ofReal m.1).trans_lt, fun (l : _ < e) => (?_ : _ < e)⟩
+     by_cases x : e = ∞; simp [x]
+     rw [ENNReal.ofReal_lt_iff_lt_toReal (le_trans (b := n * u) (by positivity) (by simp [m.1])) x, ← he, zsmul_eq_mul] at l ⊢
+     have l := lt_of_mul_lt_mul_right l q.le
+@@ -131,8 +131,10 @@
+       (.of_forall fun _ => .of_forall fun _ => g.norm_coe_le_norm _) (integrable_const ‖g‖) ?_
+     filter_upwards [ae_restrict_mem measurableSet_Ioc, (antitone_levelAt x v).countable_not_continuousAt.ae_notMem _] with t q c
+     refine (g.continuous.tendsto _).comp (tendsto_order.2 ⟨fun a h => ?_, fun a h => ?_⟩)
+-    · obtain ⟨s, k, h⟩ := lt_biSup_iff.1 h
+-      exact ((l s).eventually_const_lt h).mono fun w h => lt_biSup_iff.2 ⟨s, k, h⟩
++    · unfold levelAt at h
++      simp only [lt_iSup_iff] at h
++      obtain ⟨s, k, h⟩ := h
++      exact ((l s).eventually_const_lt h).mono fun w h => lt_iSup_iff.2 ⟨s, lt_iSup_iff.2 ⟨k, h⟩⟩
+     · obtain ⟨r, k, h, q⟩ := (((not_not.1 c).eventually_lt_const h).and (eventually_gt_nhds q.1)).exists_lt
+       obtain ⟨s, k, k'⟩ := exists_rat_btwn k
+       exact ((l s).eventually_lt_const ((le_levelAt x v q.le k).trans_lt h)).mono fun w =>
+@@ -140,7 +142,7 @@
+   · refine (ae_map_iff (m v).aemeasurable (isClosed_grid u).measurableSet).2 (.of_forall fun t => ?_)
+     have := sSup_mem_closure (Set.Nonempty.image (fun s : ℚ => ord (level x s) v) (s := {s | t < s}) (exists_rat_gt t))
+     rw [sSup_image] at this
+-    exact closure_minimal (image_subset_iff.2 fun s _ => z _ (mem_range_self s)) (isClosed_grid u) this
++    exact closure_minimal (s := (fun s : ℚ => ord (level x s) v) '' {s | t < s}) (t := (grid u : Set ℝ≥0∞)) (image_subset_iff.2 fun s _ => z _ (mem_range_self s)) (isClosed_grid u) this
+ 
+ theorem lintegral_rand {g : ℝ≥0∞ → ℝ≥0∞} (m : Measurable g) : ∫⁻ e, g e ∂rand x v = ∫⁻ t in Ioc 0 1, g (levelAt x v t) :=
+   lintegral_map m (antitone_levelAt x v).measurable
+--- a/GaussianModel/Foundations/Places/Ideal/IndependentLatticeOrders.lean
++++ b/GaussianModel/Foundations/Places/Ideal/IndependentLatticeOrders.lean
+@@ -124,7 +124,7 @@
+ 
+ theorem tails_le_of_ord {t a} (q : 0 < t) (e : ord (level x t) v ≤ .ofReal a) : tails (rand x) v a ≤ t := by
+   rw [tails_rand]
+-  exact (measureReal_mono (s₂ := Ioc 0 t) (fun s k => ⟨k.2.1,
++  exact (measureReal_mono (s₁ := {t | .ofReal a < levelAt x v t} ∩ Ioc 0 1) (s₂ := Ioc 0 t) (fun ⦃s⦄ k => ⟨k.2.1,
+     ((antitone_levelAt x v).reflect_lt (((levelAt_le x v q).trans e).trans_lt k.1)).le⟩) (by simp)).trans (by simp [q.le])
+ 
+ theorem ord_level_le {t a} (q : t ≤ 1) (h : tails (rand x) v a < t) : ord (level x t) v ≤ .ofReal a := not_lt.1 fun e => h.not_ge <| by
+--- a/GaussianModel/Foundations/Places/Orders/SmithSheafOrder.lean
++++ b/GaussianModel/Foundations/Places/Orders/SmithSheafOrder.lean
+@@ -117,7 +117,7 @@
+   continuous_law F g c := by
+     have i (μ : Measure ℝ≥0∞) [IsFiniteMeasure μ] : Integrable g μ := c.integrable_of_hasCompactSupport (.of_compactSpace _)
+     simp only [law_eq, integral_add_measure (i _) (i _), integral_smul_nnreal_measure]
+-    exact continuous_const.add (((random _).continuous_integral c).const_smul _)
++    exact continuous_const.add (((random (Lim.of (tor F))).continuous_integral c).const_smul (rk (sat F)).toNNReal)
+   measurable_tail F := (dens_tail F).elim fun _ h => h.1.measurable
+   corank_le_tail F v a := by simp [tail_eq, tails, mul_nonneg]
+   tail_sheaf X v a := by
+--- a/GaussianModel/Foundations/Places/QuotientProducts.lean
++++ b/GaussianModel/Foundations/Places/QuotientProducts.lean
+@@ -42,7 +42,9 @@
+     (h : ∀ i, ∀ᵐ v, v ∈ s → P i v) : ∀ᵐ v, v ∈ s → ∀ i, P i v := by
+   obtain ⟨U, o, e⟩ := exists_isOpen_ae m
+   filter_upwards [e] with v k hv i
+-  exact closure_minimal (fun v h => h.2.2 (h.2.1.2 h.1)) (c i) ((Measure.dense_of_ae (e.and (h i))).open_subset_closure_inter o (k.1 hv))
++  apply closure_minimal _ (c i) ((Measure.dense_of_ae (e.and (h i))).open_subset_closure_inter o (k.1 hv))
++  intro v h
++  exact h.2.2 (h.2.1.2 h.1)
+ 
+ theorem measure_inter_iUnion_null {α : Sort*} {s : Set L.Place} {U : α → Set L.Place} (m : MeasurableSet s) (o : ∀ i, IsOpen (U i))
+     (h : ∀ i, volume (s ∩ U i) = 0) : volume (s ∩ ⋃ i, U i) = 0 := by
+--- a/GaussianModel/Foundations/Places/Orders/Formula.lean
++++ b/GaussianModel/Foundations/Places/Orders/Formula.lean
+@@ -177,8 +177,10 @@
+   have := c.to_subtype
+   let E (B : Finset D) := {e | ∃ r, (∀ k, r k ∈ B.image (·.1)) ∧ e ≤ r ∧ φ r ≤ .ofReal b}
+   have w : Monotone E := fun _ _ l _ => Exists.imp fun _ => And.imp_left fun m k => Finset.image_subset_image l (m k)
+-  refine (measure_mono fun e (p : ¬ENNReal.ofReal a < φ e) => ?_).trans (w.measure_iUnion.trans_le (iSup_le fun B =>
++  refine le_trans (measure_mono ?_) (w.measure_iUnion.trans_le (iSup_le fun B =>
+     (ENNReal.le_ofReal_iff_toReal_le (by simp) (by simp)).2 (h.grid_le l d _ v b)))
++  intro e p
++  change ¬ENNReal.ofReal a < φ e at p
+   have z : e ∈ closure (univ.pi fun k => Ici (e k) ∩ D) := mem_closure_pi.2 fun k _ => (eq_top_or_lt_top (e k)).elim
+     (fun h => subset_closure ⟨self_mem_Ici, y _ (h ▸ isTop_top)⟩) fun h => closure_mono (inter_subset_inter_left _ Ioi_subset_Ici_self)
+       (closure_minimal (x.open_subset_closure_inter isOpen_Ioi) isClosed_closure ((closure_Ioi' ⟨_, h⟩).ge self_mem_Ici))
+--- a/GaussianModel/Foundations/PlanarCrossing/PlaneNetworks.lean
++++ b/GaussianModel/Foundations/PlanarCrossing/PlaneNetworks.lean
+@@ -121,7 +121,7 @@
+ lemma Below.exists_concat (h : Below m (ℓ + 1) u) : ∃ v a, u = v ++ [a] ∧ Below m ℓ v ∧ a < m := by
+   obtain rfl | ⟨v, a, rfl⟩ := u.eq_nil_or_concat'
+   · simp [Below] at h
+-  · exact ⟨v, a, rfl, by unfold Below at *; grind, h.2 a (by simp)⟩
++  · exact ⟨v, a, rfl, ⟨by simpa using h.1, fun w hw => h.2 w (List.mem_append_left _ hw)⟩, h.2 a (by simp)⟩
+ 
+ lemma Drawn.sum_last (h : Drawn m m' k (ℓ + 2) F) (hm : m ≤ m') :
+     Drawn m m' (k + 1) (ℓ + 1) fun ys => ∑ z : Fin m, F (ys ++ [z.1]) := by
+--- a/GaussianModel/Foundations/PlanarCrossing/Trees/Moves.lean
++++ b/GaussianModel/Foundations/PlanarCrossing/Trees/Moves.lean
+@@ -126,11 +126,11 @@
+     rw [← Multiset.filter_add_not (fun e => k ≤ W.count e) W] at hT hW
+     rw [show μ • T = (μ % q) • T + q • (μ / q) • T by
+       rw [← natCast_zsmul, smul_smul, ← add_smul, Int.emod_add_mul_ediv]]
+-    refine (IsSumOfAtMost.add (hT.remove.map (zsmulAddGroupHom _) fun N hN => .inl ⟨_, _, N, IsNetworkOnWiring.le hN (by omega),
++    refine (IsSumOfAtMost.add (S := pieces p X B d q (2 ^ (3 * k)) ∪ AddMonoidHom.mrange (nsmulAddMonoidHom (α := (Fin p → X) → ℤ) q)) (hT.remove.map (zsmulAddGroupHom _) fun N hN => .inl ⟨_, _, N, IsNetworkOnWiring.le hN (by omega),
+       fun a => le_trans ?_ (hW a), rfl, .inl ⟨hflat, ?_⟩⟩) (.of_mem (.inr ⟨_, rfl⟩))).le ?_
+-    · nlinarith [Nat.pow_le_pow_right two_pos hc]
+     · rw [Multiset.map_add, Multiset.sum_add]; omega
+     · rw [abs_of_nonneg (Int.emod_nonneg _ (by omega))]; exact (Int.emod_lt_of_pos _ (by omega)).le
++    · nlinarith [Nat.pow_le_pow_right two_pos hc]
+   obtain ⟨e, he, h1, h2⟩ : ∃ e : Fin 4 ↪ Fin p, StrictMono e ∧ k ≤ W.count s(e 0, e 2) ∧ k ≤ W.count s(e 1, e 3) := by
+     simp only [Flat, not_forall, not_not, Multiset.mem_filter] at hflat
+     obtain ⟨a, b, c, d, h1, h2, h3, h4, h5⟩ := hflat
+@@ -147,7 +147,7 @@
+   obtain ⟨Λ, rfl, hΛ⟩ := hT.substitute e
+   obtain ⟨R, Δ, Z, hR, hΔ, eq⟩ := H μ
+   rw [← map_zsmul, eq, map_add, map_add, map_nsmul, show (s + 2) * Y = s * Y + Y + Y by ring]
+-  refine .add (.add (hR.bind Λ ?_) ?_) ((IsSumOfAtMost.of_mem (.inr ⟨_, rfl⟩)).le hY1)
++  refine .add (.add (hR.bind Λ ?_) ?_) ((IsSumOfAtMost.of_mem (S := pieces p X B d q (2 ^ (3 * k)) ∪ AddMonoidHom.mrange (nsmulAddMonoidHom (α := (Fin p → X) → ℤ) q)) (.inr ⟨_, rfl⟩)).le hY1)
+   · rintro _ ⟨c, F, ⟨u, v, huv, hF⟩, rfl⟩
+     rw [map_zsmul]
+     refine ih (hΛ _ F hF) (fun a => le_trans ?_ (hW a)) ?_ (by linarith) c
+--- a/GaussianModel/Foundations/PlanarCrossing/PlanarityCertificate/SimpleGraphs.lean
++++ b/GaussianModel/Foundations/PlanarCrossing/PlanarityCertificate/SimpleGraphs.lean
+@@ -136,7 +136,7 @@
+     rw [S.vertexOf_eq₂ hv hd', ← S.vertexOf_eq₂ hv hd]; exact key d (mem_ports hv hd) h
+   obtain ⟨δ, δ1, δ2⟩ : ∃ δ : List (Port (ℕ ⊕ E)) → ℕ, (∀ d ∈ allPorts G, Joined G (δ (vx G d)) (vx G d)) ∧
+       ∀ v k, Joined G k v → δ v ≤ k :=
+-    ⟨fun v => sInf {k | Joined G k v}, fun d hd => Nat.sInf_mem (all d hd), fun _ _ h => Nat.sInf_le h⟩
++    ⟨fun v => sInf {k | Joined G k v}, fun d hd => Nat.sInf_mem (s := {k | Joined G k (vx G d)}) (all d hd), fun _ _ h => Nat.sInf_le h⟩
+   refine ⟨fun d => ⟨δ (vx G d), (vx G d).find? (fun d => decide (Edged d ∧ δ (vx G (mate d)) < δ (vx G d))) = some d,
+     0, 0, 0⟩, S, fun v hv => ⟨fun d hd d' hd' => ?_, fun h => ?_, fun d hd he => ?_, fun d hd => ?_, ?_⟩⟩ <;> dsimp only
+   · rw [S.vertexOf_eq₂ hv hd, S.vertexOf_eq₂ hv hd']
+@@ -160,7 +160,7 @@
+ lemma Tree.exists_tour (T : Tree b G μ) : ∃ μ, Tour b G μ := by
+   obtain ⟨τ, τ1, τ2⟩ : ∃ τ : Port (ℕ ⊕ E) → ℕ, (∀ d ∈ allPorts G, (after G μ)^[τ d] (leg 0) = d) ∧
+       ∀ d k, (after G μ)^[k] (leg 0) = d → τ d ≤ k :=
+-    ⟨fun d => sInf {k | (after G μ)^[k] (leg 0) = d}, fun d hd => Nat.sInf_mem (T.reach d hd), fun _ _ h => Nat.sInf_le h⟩
++    ⟨fun d => sInf {k | (after G μ)^[k] (leg 0) = d}, fun d hd => Nat.sInf_mem (s := {k | (after G μ)^[k] (leg 0) = d}) (T.reach d hd), fun _ _ h => Nat.sInf_le h⟩
+   have mem (k) : (after G μ)^[k] (leg 0) ∈ allPorts G := by
+     induction k with
+     | zero => exact T.root_mem
+--- a/GaussianModel/Foundations/PlanarCrossing/Cut/Main.lean
++++ b/GaussianModel/Foundations/PlanarCrossing/Cut/Main.lean
+@@ -34,7 +34,7 @@
+     rintro ⟨D, hD, rfl, hK⟩
+     exact exists_over hD hK
+   rw [← finsum_mem_eq_of_bijOn _ (bijOn_tiles (A := A) h2 hm hZ h3 good) fun _ _ => rfl, e,
+-    finsum_mem_biUnion (fun D _ D' _ ne => Set.disjoint_left.2 fun K h h' => ne (h.1.symm.trans h'.1))
++    finsum_mem_biUnion (t := fun D => lifts D F) (fun D _ D' _ ne => Set.disjoint_left.2 fun K h h' => ne (h.1.symm.trans h'.1))
+       ((Set.finite_range Finset.val).subset fun D hD => ⟨⟨D, nd D hD⟩, rfl⟩) fun D hD => (card_lifts (nd D hD) fin).1]
+   refine finsum_mem_congr rfl fun D hD => ?_
+   obtain ⟨f, c⟩ := card_lifts (nd D hD) fin
+--- a/GaussianModel/Foundations/CostComplexityMeasures/ApproximateSpans/TensorProduct.lean
++++ b/GaussianModel/Foundations/CostComplexityMeasures/ApproximateSpans/TensorProduct.lean
+@@ -39,7 +39,9 @@
+   have h3 : (m ^ 8)⁻¹ ≤ m * m := (inv_le_one_of_one_le₀ (m1.trans m8)).trans (by nlinarith)
+   rw [Fintype.card_prod, Nat.cast_mul]
+   calc _ ≤ m * m * (m * ((m ^ 8)⁻¹ * (m * m) + (m ^ 8)⁻¹ * (m * m) + 3 * (m ^ 8)⁻¹ * (m * m))) := by
+-        gcongr <;> exact (Nat.cast_le.2 Finset.card_image_le).trans ‹_›
++        gcongr
++        · exact (Nat.cast_le.2 Finset.card_image_le).trans hF'
++        · exact (Nat.cast_le.2 Finset.card_image_le).trans hF
+     _ = 5 / m ^ 3 := by field_simp; ring
+     _ ≤ 5 / 2 ^ 3 := by gcongr
+     _ < 1 := by norm_num
+--- a/GaussianModel/Foundations/CostComplexityMeasures/ComplexityCalculus/Expansion.lean
++++ b/GaussianModel/Foundations/CostComplexityMeasures/ComplexityCalculus/Expansion.lean
+@@ -55,6 +55,7 @@
+ lemma Near.mono {F : Finset (Matrix α β ℤ)} {T : Matrix α β R} (h : Near H F T) (hH : H' ≤ H) :
+     Near H' F T := fun ℓ hℓ => h ℓ (hℓ.mono hH)
+ 
++set_option maxHeartbeats 1200000 in
+ protected lemma Near.sel [Fintype J] {F : Finset (Matrix α β ℤ)} {G : Finset (Matrix α' β' ℤ)}
+     {T : Matrix α β R} (h : Near (H * c) F T) (hH : 0 ≤ H) (hc : card (α' × β' × J) ≤ c)
+     (P : J → α' → β' → Prop) (f : J → α' → β' → α) (g : J → α' → β' → β)
+@@ -69,11 +70,17 @@
+     simp only [ℓ', Int.cast_sum, Finset.sum_mul, Prod.mk.eta]
+     rw [Finset.sum_comm]
+     simp only [Int.cast_ite, Int.cast_zero, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
+-      if_true]
++      ite_true]
+     simp [pair, sel, Fintype.sum_prod_type, Finset.mul_sum]
+   rw [← key]
+-  refine h ℓ' (fun x y => abs_sum_le_card (fun w => ?_) hH hc) fun S hS => by rw [key, hF _ (hG S hS)]
+-  split_ifs <;> first | exact hℓ _ _ | simpa
++  refine h ℓ' ?_ (fun S hS => (key S).trans (hF _ (hG S hS)))
++  intro x y
++  unfold ℓ'
++  apply abs_sum_le_card _ hH hc
++  intro w
++  split_ifs
++  · exact hℓ w.1 w.2.1
++  all_goals simpa using hH
+ 
+ def HasBoundedExpansion (v : AbsoluteValue K ℝ) (κ H d : ℝ) (𝒩 : ℝ → Matrix α β ℤ → Prop) (T : Matrix α β (Pol K)) :
+     Prop :=
+--- a/GaussianModel/Foundations/CostComplexityMeasures/AuxiliaryRegisters/FunnelsWithGap.lean
++++ b/GaussianModel/Foundations/CostComplexityMeasures/AuxiliaryRegisters/FunnelsWithGap.lean
+@@ -89,7 +89,7 @@
+ lemma tens_mul_tens (S : Arr A B A' B' ℤ) (T : Arr C D C' D' ℤ) (S' : Arr X Y A B ℤ)
+     (T' : Arr X' Y' C D ℤ) : tens S T * tens S' T' = tens (S * S') (T * T') := by
+   ext i j
+-  simp only [tens, mul_apply, of_apply, Finset.sum_mul_sum, ← Fintype.sum_prod_type']
++  simp only [tens, Matrix.mul_apply, of_apply, Finset.sum_mul_sum, ← Fintype.sum_prod_type']
+   exact Fintype.sum_equiv (Equiv.prodProdProdComm _ _ _ _) _ _ fun _ => mul_mul_mul_comm _ _ _ _
+ 
+ namespace Through
+@@ -179,7 +179,7 @@
+     .intro (fun (_ : Unit) i j => f i.2 i.1 j) (fun _ i j => if i = j then 1 else 0) rfl
+       (fun _ _ _ => hf _ _ _) (fun _ _ _ => abs_ite_le le_rfl) (by simp), ?_⟩
+   ext i j
+-  simp only [mul_apply, of_apply, Fintype.sum_prod_type, e, mul_ite, mul_one, mul_zero,
++  simp only [Matrix.mul_apply, of_apply, Fintype.sum_prod_type, e, mul_ite, mul_one, mul_zero,
+     Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+   simp only [Finset.mul_sum, Finset.sum_mul]
+   congr! 1 with a
+--- a/GaussianModel/Foundations/CostComplexityMeasures/AuxiliaryRegisters/Main.lean
++++ b/GaussianModel/Foundations/CostComplexityMeasures/AuxiliaryRegisters/Main.lean
+@@ -45,6 +45,7 @@
+ open Real (log exp)
+ open Filter Batch
+ 
++set_option maxHeartbeats 850000 in
+ theorem batches_holds : Batches := by
+   rintro A B A' B' _ _ _ _ _ _ _ _ T ρ x x' hρ hx hx' ⟨C₀, h⟩
+   obtain ⟨c, e, hc, S⟩ := exists_sizes T hρ hx hx'.le
+@@ -98,7 +99,7 @@
+   · rw [e1]
+     classical
+     exact ⟨(c ^ k) ^ 5, (c ^ k) ^ 5, 1, by positivity, by positivity, one_pos,
+-      ⟨1, 1, fun _ _ => abs_ite_le le_rfl, .one le_rfl, by rw [Matrix.one_mul, Matrix.mul_one]; rfl⟩,
++      ⟨1, 1, fun i j => by rw [Matrix.one_apply]; exact abs_ite_le le_rfl, .one le_rfl, by rw [Matrix.one_mul, Matrix.mul_one]; rfl⟩,
+       by rw [Nat.cast_one, Real.log_one]; linarith⟩
+   · linarith [mul_le_mul_of_nonneg_right η2 k.cast_nonneg]
+   · rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)] at few
+--- a/GaussianModel/Foundations/Cube/Volumes/Basic.lean
++++ b/GaussianModel/Foundations/Cube/Volumes/Basic.lean
+@@ -51,7 +51,7 @@
+ theorem small_one {b : ℝ} (hb : 0 ≤ b) : Φ.Small v 1 b := fun c hc => by
+   filter_upwards [Φ.val_one] with n h i j
+   refine le_trans ?_ (Real.one_le_exp (mul_nonneg (hb.trans hc.le) (Nat.cast_nonneg _)))
+-  rw [h, one_apply]; split_ifs <;> simp
++  rw [h, Matrix.one_apply]; split_ifs <;> simp
+ 
+ theorem small_zero (a : A) {b : ℝ} (hb : 0 ≤ b) : Φ.Small (zero K) a b := fun c hc =>
+   .of_forall fun n i j => by
+@@ -147,7 +147,7 @@
+ theorem full_iff [DecidableEq ι] {m : Matrix ι κ (Lam A s)} :
+     Full m ↔ ∃ a : Matrix κ ι (Lam A s), (∀ k i, a k i ∈ locals A s) ∧ m * a = 1 :=
+   exists_congr fun a => and_congr_right fun _ => ⟨fun ⟨h, h'⟩ => Matrix.ext fun i j => by
+-    by_cases e : i = j <;> simp [e, h, h', one_apply], fun h => by simp +contextual [h]⟩
++    by_cases e : i = j <;> simp [e, h, h', Matrix.one_apply], fun h => by simp +contextual [h]⟩
+ 
+ theorem full_one : Full (1 : Matrix Unit Unit (Lam A s)) := full_iff.2 ⟨1, by simp, by simp⟩
+ 
+--- a/GaussianModel/Foundations/Cube/Volumes/Rank.lean
++++ b/GaussianModel/Foundations/Cube/Volumes/Rank.lean
+@@ -73,7 +73,7 @@
+     (∀ i j, a i j ∈ O') → r (m * a) ≤ r m
+ 
+ @[simp] theorem one_apply_mem [DecidableEq ι] (O : Subring Λ) (i j : ι) : (1 : Matrix ι ι Λ) i j ∈ O := by
+-  rw [one_apply]; split_ifs <;> simp
++  rw [Matrix.one_apply]; split_ifs <;> simp
+ 
+ namespace Mono
+ variable {O O' : Subring Λ} {r : MatFun Λ} (h : Mono O O' r)
+@@ -89,7 +89,7 @@
+ theorem le {m : Matrix ι κ Λ} {m' : Matrix ι' κ' Λ} (e : ι → ι') (f : κ → κ')
+     (H : ∀ i k, m i k = m' (e i) (f k)) : r m ≤ r m' := by
+   classical
+-  exact (h.le_of_cols fun k => ⟨f k, 1, one_mem _, by simp [Matrix.mul_apply, one_apply, H]⟩).trans
++  exact (h.le_of_cols fun k => ⟨f k, 1, one_mem _, by simp [Matrix.mul_apply, Matrix.one_apply, H]⟩).trans
+     (h.left ((1 : Matrix ι' ι' Λ).submatrix e id) m' (by simp))
+ 
+ theorem eq {m : Matrix ι κ Λ} {m' : Matrix ι' κ' Λ} (e : ι ≃ ι') (f : κ ≃ κ')
+--- a/GaussianModel/Foundations/Cube/Volumes/ConvexDuality.lean
++++ b/GaussianModel/Foundations/Cube/Volumes/ConvexDuality.lean
+@@ -82,12 +82,11 @@
+ 
+ section Minimax
+ variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
+-
+-theorem minimax {V : Set E} (hV : IsCompact V) (hc : Convex ℝ V) (hne : V.Nonempty) {I : Type*}
+-    (f : I → E → ℝ) (hf : ∀ i, Continuous (f i))
+-    (ha : ∀ i x y (t : ℝ), f i ((1 - t) • x + t • y) = (1 - t) * f i x + t * f i y)
+-    (hadd : ∀ i j, ∃ k, ∀ x ∈ V, f k x = f i x + f j x) (h : ∀ i, ∃ x ∈ V, 0 ≤ f i x) :
+-    ∃ x ∈ V, ∀ i, 0 ≤ f i x := by
++omit [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] in
++private theorem integralWeight {V : Set E} (hne : V.Nonempty) {I : Type*}
++    (f : I → E → ℝ)
++    (hadd : ∀ i j, ∃ k, ∀ x ∈ V, f k x = f i x + f j x) (h : ∀ i, ∃ x ∈ V, 0 ≤ f i x)
++    (S : Finset I) (z : I → ℕ) : ∃ x ∈ V, 0 ≤ (∑ i ∈ S, z i • f i) x := by
+   let N : AddSubmonoid (E → ℝ) :=
+     { carrier := {g | g = 0 ∨ ∃ k, ∀ x ∈ V, f k x = g x}
+       zero_mem' := .inl rfl
+@@ -97,43 +96,87 @@
+         rcases hg' with rfl | ⟨j, hj⟩
+         · exact .inr ⟨i, by simpa using hi⟩
+         exact .inr ((hadd i j).imp fun k hk x hx => by simp [hk, hi, hj, hx]) }
+-  have real (S : Finset I) (w : I → ℝ) (hw : ∀ i, 0 ≤ w i) : ∃ x ∈ V, 0 ≤ ∑ i ∈ S, w i * f i x := by
+-    have (t : ℝ) : ∃ x ∈ V, 0 ≤ (∑ i ∈ S, ⌊w i * t⌋₊ • f i) x := by
+-      rcases N.sum_mem (t := S) fun i _ =>
+-        N.nsmul_mem (x := f i) (.inr ⟨i, fun _ _ => rfl⟩) ⌊w i * t⌋₊ with e | ⟨k, e⟩
+-      · rw [e]; exact hne.imp fun x hx => ⟨hx, le_rfl⟩
+-      · obtain ⟨x, hx, h⟩ := h k
+-        exact ⟨x, hx, e x hx ▸ h⟩
+-    choose x hx h0 using this
+-    let U : Ultrafilter ℝ := .of atTop
+-    obtain ⟨y, hy, l⟩ := hV.ultrafilter_le_nhds' (U.map x) (Ultrafilter.mem_map.2 (univ_mem' hx))
+-    refine ⟨y, hy, ge_of_tendsto (tendsto_finsetSum S fun i _ =>
+-      ((tendsto_nat_floor_mul_div_atTop (hw i)).mono_left (Ultrafilter.of_le _)).mul
+-        (((hf i).tendsto y).comp l)) ?_⟩
+-    filter_upwards [Ultrafilter.of_le _ (eventually_ge_atTop (0 : ℝ))] with t ht
+-    simpa [Finset.sum_div, div_mul_eq_mul_div] using div_nonneg (h0 t) ht
+-  suffices (V ∩ ⋂ i, {x | 0 ≤ f i x}).Nonempty by simpa [Set.Nonempty] using this
+-  refine hV.inter_iInter_nonempty _ (fun i => isClosed_le continuous_const (hf i)) fun S => ?_
+-  obtain ⟨x, hx, hm⟩ := hV.exists_isMinOn hne (f := fun x => ∑ i ∈ S, max (-f i x) 0 ^ 2) (by fun_prop)
+-  obtain ⟨y, hy, h0⟩ := real S (fun i => max (-f i x) 0) fun i => le_max_right _ _
+-  set Q := ∑ i ∈ S, max (-f i x) 0 ^ 2 with hQ
+-  have key (t : ℝ) (ht : t ∈ Ioo 0 1) : (2 - t) * Q ≤ t * ∑ i ∈ S, f i y ^ 2 := by
+-    have h1 : Q ≤ _ := hm (hc hx hy (sub_nonneg.2 ht.2.le) ht.1.le (by ring))
+-    have h2 : ∑ i ∈ S, max (-f i ((1 - t) • x + t • y)) 0 ^ 2 ≤ ∑ i ∈ S, ((1 - t) ^ 2 *
+-        max (-f i x) 0 ^ 2 - 2 * (t * (1 - t)) * (max (-f i x) 0 * f i y) + t ^ 2 * f i y ^ 2) := by
++  rcases N.sum_mem (t := S) fun i _ =>
++    N.nsmul_mem (x := f i) (.inr ⟨i, fun _ _ => rfl⟩) (z i) with e | ⟨k, e⟩
++  · rw [e]; exact hne.imp fun x hx => ⟨hx, le_rfl⟩
++  · obtain ⟨x, hx, h⟩ := h k
++    exact ⟨x, hx, e x hx ▸ h⟩
++
++omit [AddCommGroup E] [Module ℝ E] in
++private theorem realWeight {V : Set E} (hV : IsCompact V) {I : Type*}
++    (f : I → E → ℝ) (hf : ∀ i, Continuous (f i))
++    (S : Finset I) (w : I → ℝ) (hw : ∀ i, 0 ≤ w i)
++    (ex : ∀ t : ℝ, ∃ x ∈ V, 0 ≤ (∑ i ∈ S, ⌊w i * t⌋₊ • f i) x)
++    (U : Ultrafilter ℝ) (hU : (U : Filter ℝ) ≤ atTop) :
++    ∃ x ∈ V, 0 ≤ ∑ i ∈ S, w i * f i x := by
++  choose x hx h0 using ex
++  obtain ⟨y, hy, l⟩ := hV.ultrafilter_le_nhds' (U.map x) (Ultrafilter.mem_map.2 (univ_mem' hx))
++  refine ⟨y, hy, ge_of_tendsto (tendsto_finsetSum S fun i _ =>
++    ((tendsto_nat_floor_mul_div_atTop (hw i)).mono_left (hU)).mul
++      (((hf i).tendsto y).comp l)) ?_⟩
++  filter_upwards [hU (eventually_ge_atTop (0 : ℝ))] with t ht
++  simpa [Finset.sum_div, div_mul_eq_mul_div] using div_nonneg (h0 t) ht
++
++private theorem minimaxQuadratic {I : Type*} (S : Finset I) (u v : I → ℝ)
++    (h0 : 0 ≤ ∑ i ∈ S, max (-u i) 0 * v i)
++    (hm : ∀ t : ℝ, t ∈ Ioo 0 1 →
++      ∑ i ∈ S, max (-u i) 0 ^ 2 ≤
++      ∑ i ∈ S, max (-((1-t)*u i + t*v i)) 0 ^ 2) :
++    ∀ i ∈ S, 0 ≤ u i := by
++  set Q := ∑ i ∈ S, max (-u i) 0 ^ 2 with hQ
++  have key (t : ℝ) (ht : t ∈ Ioo 0 1) : (2 - t) * Q ≤ t * ∑ i ∈ S, v i ^ 2 := by
++    have h1 : Q ≤ _ := hm t ht
++    have h2 : ∑ i ∈ S, max (-((1-t)*u i + t*v i)) 0 ^ 2 ≤ ∑ i ∈ S, ((1 - t) ^ 2 *
++        max (-u i) 0 ^ 2 - 2 * (t * (1 - t)) * (max (-u i) 0 * v i) + t ^ 2 * v i ^ 2) := by
+       refine Finset.sum_le_sum fun i _ => ?_
+-      have : -f i ((1 - t) • x + t • y) ≤ (1 - t) * max (-f i x) 0 - t * f i y := by
+-        rw [ha]; nlinarith [le_max_left (-f i x) 0, ht.2]
++      have : -((1-t)*u i + t*v i) ≤ (1 - t) * max (-u i) 0 - t * v i := by
++        linarith only [mul_le_mul_of_nonneg_left (le_max_left (-u i) 0) (sub_nonneg.2 ht.2.le)]
+       have := pow_le_pow_left₀ (le_max_right _ 0) (max_le (this.trans (le_abs_self _)) (abs_nonneg _)) 2
+-      rw [sq_abs] at this; linarith
++      rw [sq_abs] at this; linarith only [this]
+     simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, ← hQ] at h2
+     have := mul_nonneg (mul_nonneg ht.1.le (sub_nonneg.2 ht.2.le)) h0
+-    exact le_of_mul_le_mul_left (by beta_reduce at h1; linarith) ht.1
+-  have : (2 - 0) * Q ≤ 0 * ∑ i ∈ S, f i y ^ 2 :=
++    exact le_of_mul_le_mul_left (by linarith only [h1, h2, this]) ht.1
++  have : (2 - 0) * Q ≤ 0 * ∑ i ∈ S, v i ^ 2 :=
+     le_on_closure key (by fun_prop) (by fun_prop) (x := 0) (by simp)
+-  have := (Finset.sum_eq_zero_iff_of_nonneg fun i _ => sq_nonneg (max (-f i x) 0)).1
+-    (le_antisymm (by linarith : Q ≤ 0) (by positivity))
+-  exact ⟨x, hx, by simpa using this⟩
++  have := (Finset.sum_eq_zero_iff_of_nonneg fun i _ => sq_nonneg (max (-u i) 0)).1
++    (le_antisymm (by linarith only [this] : Q ≤ 0) (by positivity))
++  simpa using this
++
++private theorem minimaxFinite {V : Set E} (hV : IsCompact V) (hc : Convex ℝ V)
++    (hne : V.Nonempty) {I : Type*} (f : I → E → ℝ) (hf : ∀ i, Continuous (f i))
++    (ha : ∀ i x y (t : ℝ), f i ((1 - t) • x + t • y) = (1 - t) * f i x + t * f i y)
++    (S : Finset I) (hw : ∀ w : I → ℝ, (∀ i, 0 ≤ w i) → ∃ y ∈ V, 0 ≤ ∑ i ∈ S, w i * f i y) :
++    ∃ x ∈ V, ∀ i ∈ S, 0 ≤ f i x := by
++  have hcont : Continuous (fun x => ∑ i ∈ S, max (-f i x) 0 ^ 2) := by
++    apply continuous_finsetSum
++    intro i _
++    exact ((hf i).neg.max (continuous_const (y := (0 : ℝ)))).pow 2
++  obtain ⟨x, hx, hm⟩ := hV.exists_isMinOn hne hcont.continuousOn
++  obtain ⟨y, hy, h0⟩ := hw (fun i => max (-f i x) 0) (fun i => le_max_right _ _)
++  refine ⟨x, hx, minimaxQuadratic S (fun i => f i x) (fun i => f i y) h0 ?_⟩
++  intro t ht
++  have hz : (1 - t) • x + t • y ∈ V :=
++    hc hx hy (sub_nonneg.mpr ht.2.le) ht.1.le (sub_add_cancel 1 t)
++  have h1 := isMinOn_iff.mp hm _ hz
++  simp only [ha] at h1
++  exact h1
++
++theorem minimax {V : Set E} (hV : IsCompact V) (hc : Convex ℝ V) (hne : V.Nonempty) {I : Type*}
++    (f : I → E → ℝ) (hf : ∀ i, Continuous (f i))
++    (ha : ∀ i x y (t : ℝ), f i ((1 - t) • x + t • y) = (1 - t) * f i x + t * f i y)
++    (hadd : ∀ i j, ∃ k, ∀ x ∈ V, f k x = f i x + f j x) (h : ∀ i, ∃ x ∈ V, 0 ≤ f i x) :
++    ∃ x ∈ V, ∀ i, 0 ≤ f i x := by
++  obtain ⟨U, hU⟩ := Ultrafilter.exists_le (atTop : Filter ℝ)
++  have real (S : Finset I) (w : I → ℝ) (hw : ∀ i, 0 ≤ w i) :
++      ∃ x ∈ V, 0 ≤ ∑ i ∈ S, w i * f i x :=
++    realWeight hV f hf S w hw (fun t =>
++      integralWeight hne f hadd h S (fun i => ⌊w i * t⌋₊)) U hU
++  have hfin (S : Finset I) : (V ∩ ⋂ i ∈ S, {x | 0 ≤ f i x}).Nonempty := by
++    obtain ⟨x, hx, hix⟩ := minimaxFinite hV hc hne f hf ha S (real S)
++    exact ⟨x, hx, mem_iInter.mpr fun i => mem_iInter.mpr fun hi => hix i hi⟩
++  obtain ⟨x, hx, hall⟩ := hV.inter_iInter_nonempty (fun i => {x | 0 ≤ f i x})
++    (fun i => isClosed_le continuous_const (hf i)) hfin
++  exact ⟨x, hx, fun i => mem_iInter.mp hall i⟩
+ 
+ end Minimax
+ 
+--- a/GaussianModel/Foundations/Cube/RankSpaces/Basic.lean
++++ b/GaussianModel/Foundations/Cube/RankSpaces/Basic.lean
+@@ -16,9 +16,9 @@
+ theorem act_apply (m : Matrix ι κ Λ) (x : κ → V) (i : ι) : act m x i = ∑ k, m i k • x k := rfl
+ 
+ @[simp] theorem act_mul (m : Matrix ι κ Λ) (a : Matrix κ κ' Λ) (x : κ' → V) : act (m * a) x = act m (act a x) := by
+-  ext; simp only [act_apply, mul_apply, Finset.sum_smul, Finset.smul_sum, mul_smul]; exact Finset.sum_comm
++  ext; simp only [act_apply, Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum, mul_smul]; exact Finset.sum_comm
+ @[simp] theorem act_one [DecidableEq κ] (x : κ → V) : act (1 : Matrix κ κ Λ) x = x := by
+-  ext; simp [act_apply, one_apply]
++  ext; simp [act_apply, Matrix.one_apply]
+ @[simp] theorem act_zero (x : κ → V) : act (0 : Matrix ι κ Λ) x = 0 := by ext; simp [act_apply]
+ @[simp] theorem act_add (m n : Matrix ι κ Λ) (x : κ → V) : act (m + n) x = act m x + act n x := by
+   ext; simp [act_apply, add_smul, Finset.sum_add_distrib]
+@@ -118,7 +118,7 @@
+   refine ⟨.of a, .of b, ha, Matrix.ext fun i k => ?_⟩
+   have := congrFun (hb i) k
+   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.sub_apply] at this
+-  simp [mul_apply, this]
++  simp [Matrix.mul_apply, this]
+ 
+ def cut (p : Matrix ι κ Λ) (s : Matrix μ κ Λ) : AddSubgroup (ι → Univ Λ) :=
+   (AddSubgroup.pi .univ (fun _ => o.unit) ⊓ (act s).ker).map (act p)
+--- a/GaussianModel/Foundations/Cube/RankSpaces/DefinableLattices.lean
++++ b/GaussianModel/Foundations/Cube/RankSpaces/DefinableLattices.lean
+@@ -76,7 +76,7 @@
+     by simp [this, hp', hs, hs'],
+     fun ω => ⟨thick_pull (h ω).1 (h' ω).1 ((h' ω).2 ▸ t ω) f, by rw [← cut_pull, ← (h ω).2, ← (h' ω).2]⟩⟩
+ 
+-theorem one_mem [DecidableEq ι] (i j : ι) : (1 : Matrix ι ι Λ) i j ∈ S := by rw [one_apply]; split <;> simp
++theorem one_mem [DecidableEq ι] (i j : ι) : (1 : Matrix ι ι Λ) i j ∈ S := by rw [Matrix.one_apply]; split <;> simp
+ 
+ theorem map (h : Def o S X) (hf : ∀ i j, f i j ∈ S) : Def o S fun ω => (X ω).map (act f) := by simpa using h.push bot hf
+ theorem sup (h : Def o S X) (h' : Def o S X') : Def o S fun ω => X ω ⊔ X' ω := by classical simpa using h.push h' one_mem
+@@ -149,7 +149,7 @@
+       (e : ι' ≃ ι) (e' : κ' ≃ κ) : v.fn (m.submatrix e e') ≤ v.fn m := by
+     have h1 := v.perm m e h (h.reindex e (.refl _))
+     have h2 := v.right (m.submatrix e id) ((1 : Matrix κ κ Λ).submatrix id e') (fun i j => Def.one_mem i (e' j)) (h.reindex e (.refl _))
+-    rw [show m.submatrix e id * (1 : Matrix κ κ Λ).submatrix id e' = m.submatrix e e' by ext; simp [mul_apply, one_apply]] at h2
++    rw [show m.submatrix e id * (1 : Matrix κ κ Λ).submatrix id e' = m.submatrix e e' by ext; simp [Matrix.mul_apply, Matrix.one_apply]] at h2
+     exact (h2 (h.reindex e e')).trans h1
+   obtain rfl : m' = m.submatrix e e' := Matrix.ext he
+   exact ⟨h.reindex e e', (key h e e').antisymm (by simpa using key (h.reindex e e') e.symm e'.symm)⟩
+--- a/GaussianModel/Foundations/Cube/RankSpaces/RankLattices.lean
++++ b/GaussianModel/Foundations/Cube/RankSpaces/RankLattices.lean
+@@ -68,7 +68,7 @@
+     { fn := r
+       right m a h _ _ := right m a h
+       perm {ι _ _} _ _ _ m e _ _ := by
+-        convert left ((1 : Matrix ι ι Λ).submatrix e id) m; ext; simp [mul_apply, one_apply]
++        convert left ((1 : Matrix ι ι Λ).submatrix e id) m; ext; simp [Matrix.mul_apply, Matrix.one_apply]
+       shear {ι μ _} _ _ _ m n b _ _ := by
+         simpa [fromBlocks_mul_fromRows] using left (fromBlocks (1 : Matrix ι ι Λ) b 0 (1 : Matrix μ μ Λ)) (fromRows m n)
+       tri a x b _ _ _ := tri a x b
+--- a/GaussianModel/Foundations/Cube/Centre/LocalModules.lean
++++ b/GaussianModel/Foundations/Cube/Centre/LocalModules.lean
+@@ -48,15 +48,15 @@
+     refine ⟨shift A s (-e) • a, fun k i => mul_mem (shift_local _) (Subring.closure_mono ?_ (ha k i)), ?_⟩
+     · rintro _ ⟨a, g, h, e, -, rfl⟩; exact ⟨a, g, h, e, rfl⟩
+     · rw [show m * shift A s (-e) • a = shift A s (-e) • (m * a) from Matrix.ext fun i j => by
+-        simp [mul_apply, Finset.mul_sum, ← mul_assoc, shift_comm (-e) (m i _)], h, smul_smul, ← shift_add]; simp
++        simp [Matrix.mul_apply, Finset.mul_sum, ← mul_assoc, shift_comm (-e) (m i _)], h, smul_smul, ← shift_add]; simp
+   · rintro ⟨a, ha, h⟩
+     obtain ⟨z, hz, ha⟩ := ω.clear ha
+-    exact ⟨z, hz, z • a, ha, h ▸ Matrix.ext fun i j => by simp [mul_apply, Finset.mul_sum, ← mul_assoc, (ω.order s).comm z hz (m i _)]⟩
++    exact ⟨z, hz, z • a, ha, h ▸ Matrix.ext fun i j => by simp [Matrix.mul_apply, Finset.mul_sum, ← mul_assoc, (ω.order s).comm z hz (m i _)]⟩
+ 
+ theorem full_rows {m : Matrix ι κ (Lam A s)} (h : Full m) (d : ι → ℝ) : Full (.of fun i k => shift A s (d i) * m i k) := by
+   obtain ⟨a, ha, h1, h0⟩ := h
+   have e i j : (of (fun i k => shift A s (d i) * m i k) * of fun k j => a k j * shift A s (-d j)) i j =
+-      shift A s (d i) * (m * a) i j * shift A s (-d j) := by simp [mul_apply, Finset.mul_sum, Finset.sum_mul, mul_assoc]
++      shift A s (d i) * (m * a) i j * shift A s (-d j) := by simp [Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul, mul_assoc]
+   exact ⟨.of fun k j => a k j * shift A s (-d j), fun k j => mul_mem (ha k j) (shift_local _),
+     fun i => by rw [e, h1]; simp [← shift_add], fun i j h => by rw [e, h0 i j h]; simp⟩
+ 
+@@ -85,7 +85,7 @@
+   perm {ι _ _} _ _ _ m e := by
+     classical
+     have := ω.is.left ((1 : Matrix ι ι (Lam A s)).submatrix e id) m (Fintype.card_congr e) fun i j => Def.one_mem (e i) j
+-    rw [show (1 : Matrix ι ι (Lam A s)).submatrix e id * m = m.submatrix e id from Matrix.ext (by simp [mul_apply, one_apply])] at this
++    rw [show (1 : Matrix ι ι (Lam A s)).submatrix e id * m = m.submatrix e id from Matrix.ext (by simp [Matrix.mul_apply, Matrix.one_apply])] at this
+     simpa only [Spot.open_iff] using this
+   shear {ι μ κ} _ _ _ m n b h h' := by
+     classical
+@@ -94,7 +94,7 @@
+     let d : ι ⊕ μ → ℝ := Sum.elim (fun _ => e) 0
+     have k : fromBlocks (1 : Matrix ι ι (Lam A s)) (shift A s e • b) 0 (1 : Matrix μ μ (Lam A s)) * of (fun i k => shift A s (d i) * fromRows m n i k) =
+         of fun i k => shift A s (d i) * fromRows (m + b * n) n i k :=
+-      Matrix.ext (by simp [d, mul_apply, one_apply, mul_add, Finset.mul_sum, mul_assoc])
++      Matrix.ext (by simp [d, Matrix.mul_apply, Matrix.one_apply, mul_add, Finset.mul_sum, mul_assoc])
+     have := ω.is.left _ _ rfl (by simp [Def.one_mem, he]) (full_rows h d) (k ▸ full_rows h' d)
+     rw [k, ω.is.rows d _ h, ω.is.rows d _ h'] at this; linarith
+ 
+--- a/GaussianModel/Foundations/Cube/Centre/LatticeBuilding.lean
++++ b/GaussianModel/Foundations/Cube/Centre/LatticeBuilding.lean
+@@ -164,13 +164,30 @@
+ private theorem tendsto_aux (X : Lim α) : Tendsto (fun n => vl (X.1 n)) 𝒩 (𝓝 (limUnder 𝒩 fun n => vl (X.1 n))) :=
+   (Lim.cauchy X).tendsto fun _ _ => abs_vl_sub_le_gap ..
+ 
++private def limVol (X : Lim α) := limUnder 𝒩 fun n => vl (X.1 n)
++
++private theorem tendstoVol (X : Lim α) :
++    Tendsto (fun n => vl (X.1 n)) 𝒩 (𝓝 (limVol X)) := tendsto_aux X
++
++private theorem volMono {X Y : Lim α} (h : X ≤ Y) : limVol X ≤ limVol Y := by
++  have h' : ∀ n, vl (X.1 n) ≤ vl (Y.1 n) :=
++    fun n => volume_mono₂ (X := X.1 n) (Y := Y.1 n) (h n)
++  exact le_of_tendsto_of_tendsto' (tendstoVol X) (tendstoVol Y) h'
++
++private theorem volMod (X Y : Lim α) :
++    limVol (X ⊔ Y) + limVol (X ⊓ Y) = limVol X + limVol Y := by
++  have e : ∀ n, vl ((X ⊔ Y : Lim α).1 n) + vl ((X ⊓ Y : Lim α).1 n) =
++      vl (X.1 n) + vl (Y.1 n) :=
++    fun n => volume_modular (X.1 n) (Y.1 n)
++  have h := (tendstoVol (X ⊔ Y)).add (tendstoVol (X ⊓ Y))
++  exact tendsto_nhds_unique (h.congr e) ((tendstoVol X).add (tendstoVol Y))
++
+ instance : Building (Lim α) where
+-  vl X := limUnder 𝒩 fun n => vl (X.1 n)
++  vl := limVol
+   tw a X := ⟨fun n => tw a (X.1 n), IsCau.mk (by simpa [gap] using Lim.cauchy X)⟩
+-  volume_mono₂ {X Y} h := le_of_tendsto_of_tendsto' (tendsto_aux X) (tendsto_aux Y) fun n => volume_mono₂ (h n)
+-  volume_modular X Y := tendsto_nhds_unique (((tendsto_aux (X ⊔ Y)).add (tendsto_aux (X ⊓ Y))).congr fun _ => volume_modular ..)
+-    ((tendsto_aux X).add (tendsto_aux Y))
+-  volume_twist₂ a X := by simpa using ((tendsto_aux X).sub_const a).limUnder_eq
++  volume_mono₂ := volMono
++  volume_modular := volMod
++  volume_twist₂ a X := by simpa [limVol] using ((tendstoVol X).sub_const a).limUnder_eq
+   tw_zero _ := by simp
+   tw_tw _ _ _ := by simp
+   tw_mono h l n := tw_mono h (l n)
+--- a/GaussianModel/Foundations/Cube/Centre/ConstantLengths.lean
++++ b/GaussianModel/Foundations/Cube/Centre/ConstantLengths.lean
+@@ -111,7 +111,7 @@
+   have e1 {ι : Type} (e : ℝ) (m : Matrix ι κ (RealShiftAlgebra (Op A s))) : (sh (Op A s) e • m).map (Θ (eps k)) = shift A s (eps k * e) • m.map (Θ (eps k)) :=
+     Matrix.ext (by simp)
+   have e2 (e : ℝ) (m : Matrix ι κ (Lam A s)) : shift A s e • m * shift A s (-e) • (1 : Matrix κ κ (Lam A s)) = m :=
+-    Matrix.ext fun i j => by simp [mul_apply, one_apply, ← shift_comm e (m i _), mul_assoc, ← shift_add, -Matrix.smul_mul]
++    Matrix.ext fun i j => by simp [Matrix.mul_apply, Matrix.one_apply, ← shift_comm e (m i _), mul_assoc, ← shift_add, -Matrix.smul_mul]
+   rw [approx, approx, Matrix.map_mul, e1, e1, Matrix.map_one _ (map_zero _) (map_one _), mul_neg, e2] at this
+   rw [div_le_iff₀ (eps_pos k)]
+   exact this.trans ((len_shift_le _ (fun j => (X j).2 n) (mul_nonneg (eps_pos k).le h0)).trans_eq (by ring))
+--- a/GaussianModel/Foundations/Cube/InfinitelyManySites/DegreeLimits.lean
++++ b/GaussianModel/Foundations/Cube/InfinitelyManySites/DegreeLimits.lean
+@@ -218,7 +218,7 @@
+     exact ⟨Λ.lim Z, ⟨C, subset_closure ⟨Z, Tame.of_le d h.2, rfl, h.2⟩⟩,
+       (le_of_tendsto (Λ.tendsto_dist t (Tame.of_le d h.2)) h.1).trans_lt (half_lt_self e)⟩
+   closed {ι} _ c := by
+-    convert (isClosed_closure (s := reps Λ (ι := ι))).preimage (Continuous.prodMk_left c)
++    convert (isClosed_closure (s := reps Λ (ι := ι))).preimage (Continuous.prodMk_left c) using 1
+     exact Set.ext fun Y => ⟨fun h => (HtLe.least h.1).mono h.2, fun h => ⟨⟨c, h⟩, HtLe.le h⟩⟩
+   ht_nonneg h := (HtLe.least h).nonneg
+   ht_top := HtLe.top.le.antisymm (HtLe.least ⟨_, .top⟩).nonneg
+--- a/GaussianModel/Foundations/Cube/InfinitelyManySites/AdmissibleCoefficients.lean
++++ b/GaussianModel/Foundations/Cube/InfinitelyManySites/AdmissibleCoefficients.lean
+@@ -25,7 +25,7 @@
+ private theorem ext' {a b : Matrix β β K} (h : ∀ f i, (a *ᵥ f) i = (b *ᵥ f) i) : a = b :=
+   ext_iff_mulVec.2 fun f => funext (h f)
+ 
+-theorem onSite_one (x : s) : onSite x (1 : Matrix β β K) = 1 := ext' (by simp [onSite_mulVec, one_apply])
++theorem onSite_one (x : s) : onSite x (1 : Matrix β β K) = 1 := ext' (by simp [onSite_mulVec, Matrix.one_apply])
+ theorem onSite_add (x : s) (a b : Matrix β β K) : onSite x (a + b) = onSite x a + onSite x b :=
+   ext' (by simp [onSite_mulVec, add_mulVec, add_mul, Finset.sum_add_distrib])
+ theorem onSite_mul (x : s) (a b : Matrix β β K) : onSite x (a * b) = onSite x a * onSite x b := ext' fun f i => by
+@@ -58,8 +58,8 @@
+ def Adm : Subring (∀ n, Matrix (s → Fin n !) (s → Fin n !) K) where
+   carrier := {a | Admissible a ∧ ∀ n i j, a n i j ∈ outside S}
+   zero_mem' := ⟨.of_zero_one (by simp), by simp⟩
+-  one_mem' := ⟨.of_zero_one fun n i j => by rw [Pi.one_apply, one_apply]; split <;> simp,
+-    fun n i j => by rw [Pi.one_apply, one_apply]; split <;> simp⟩
++  one_mem' := ⟨.of_zero_one fun n i j => by rw [Pi.one_apply, Matrix.one_apply]; split <;> simp,
++    fun n i j => by rw [Pi.one_apply, Matrix.one_apply]; split <;> simp⟩
+   neg_mem' h := ⟨h.1.neg, fun n i j => neg_mem (h.2 n i j)⟩
+   add_mem' h h' := ⟨h.1.add h'.1, fun n i j => add_mem (h.2 n i j) (h'.2 n i j)⟩
+   mul_mem' h h' := ⟨h.1.mul h'.1 (Fintype.card s) fun n => by
+--- a/GaussianModel/Foundations/Cube/InfinitelyManySites/FiniteStage.lean
++++ b/GaussianModel/Foundations/Cube/InfinitelyManySites/FiniteStage.lean
+@@ -24,7 +24,7 @@
+ theorem nonempty_stage (F : Fibre s (coeffs s S) (places S) C D) (hD : 0 < D) : Nonempty (Stage s S C D) := by
+   obtain ⟨p, deg, const, graph⟩ := F.lengths.exists_pre F.top_mem (𝒟 := finsuppDivisors K)
+     (fun q => (part S q).comp (finsuppDivisors K).group.subtype) (by
+-      rintro (_ | _) E E'; exacts [mul_min_of_nonneg _ _ (by positivity), rfl])
++      rintro (_ | _) E E'; exacts [mul_min_of_nonneg _ _ (show 0 ≤ (Module.finrank ℚ K : ℝ)⁻¹ by positivity), rfl])
+   refine ⟨F, p, fun E h => (deg _).trans ((sum_part S h).trans (degree_divisor E).symm),
+     F.q_mem hD ?_ fun j => (const j).imp_right le_of_eq, fun r => (graph r).imp fun G h => ⟨h.1, h.2.1, ?_⟩⟩
+   · refine ⟨⟨by simp, by simpa [p.ht_top, Lin.Sub.ker] using (p.ht_le (p.Def.top (ι := Unit)) (1 : Mat Unit Unit)).1⟩, ⟨by simp, p.ht_top.le⟩,
+--- a/GaussianModel/Foundations/ChargedBits/OptimalDegree.lean
++++ b/GaussianModel/Foundations/ChargedBits/OptimalDegree.lean
+@@ -100,6 +100,6 @@
+     exact tendsto_nhds_unique ((t _).congr fun i => degreeAdd D E (b i)) ((t _).add ((Λ.tendsto_rk m).mul_const _))
+   · obtain ⟨-, X, m, b, rfl, t⟩ := H _ h
+     exact tendsto_nhds_unique (((t _).add (t _)).congr fun i => degree_local F u v z (b i)) ((t _).add (t _))
+-  · convert (closed_reaches Λ cl).preimage (Continuous.prodMk_left c); exact Set.ext fun _ => iff
++  · convert (closed_reaches Λ cl).preimage (Continuous.prodMk_left c) using 1; exact Set.ext fun _ => iff
+ 
+ end GaussianFoundations.TestsBoundedBy
+--- a/GaussianModel/Foundations/ChargedBits/Charge.lean
++++ b/GaussianModel/Foundations/ChargedBits/Charge.lean
+@@ -123,7 +123,7 @@
+   simpa only [e, and_self] using Flag.antitone _ l.le
+ 
+ theorem flag_additive_raw : Flag.Additive S.raw := by
+-  have le ξ η a b : S.raw ξ a ⊓ S.raw η b ≤ S.raw (ξ + η) (a + b) := ge_of_tendsto (S.tendsto ..) <| eventually_mem_nhdsWithin.mono fun t (l : t < _) =>
++  have le ξ η a b : S.raw ξ a ⊓ S.raw η b ≤ S.raw (ξ + η) (a + b) := ge_of_tendsto (S.tendsto ..) <| eventually_mem_nhdsWithin.mono fun t (l : t < a + b) =>
+     (inf_le_inf (S.near ξ (s := (t + a - b) / 2) (by linarith)).1 (S.near η (s := (t + b - a) / 2) (by linarith)).1).trans
+       ((S.inf ..).trans (S.anti _ (by linarith)))
+   have m ξ η : (S.raw ξ).mean + (S.raw η).mean ≤ (S.raw (ξ + η)).mean := by simpa using mean_mono (add_le_iff.2 (le ξ η))
+--- a/GaussianModel/Foundations/Ideles/Volume.lean
++++ b/GaussianModel/Foundations/Ideles/Volume.lean
+@@ -123,6 +123,7 @@
+     fun q => measure_ne_top_of_subset (union ▸ subset_iUnion S q) isCompact_cube.measure_ne_top
+   have each (q) : volume.real (S q) = volume.real (primeIdele v • cube K 1) := congrArg ENNReal.toReal (measure_preimage_add_right ..)
+   simp only [union, each, char_mul, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← mul_assoc, ← Nat.card_eq_fintype_card] at sum
++  rw [← Ideal.absNorm_eq_natCard] at sum
+   exact eq_inv_of_mul_eq_one_right ((mul_eq_right₀ (volume_cube_pos K one_pos).ne').1 sum.symm)
+ 
+ theorem volume_smul (x : Idele K) (s : Set (Adele K)) : volume (x • s) = .ofReal (inorm x) * volume s := by
+@@ -173,3 +174,4 @@
+   exact ⟨_, m, QuotientGroup.mk_mul_of_mem _ ⟨a, rfl⟩⟩
+ 
+ end GaussianFoundations.Ideles
++
+--- a/GaussianModel/Foundations/Ideles/TestFunctions.lean
++++ b/GaussianModel/Foundations/Ideles/TestFunctions.lean
+@@ -49,7 +49,7 @@
+ namespace IsTest
+ 
+ theorem measurableSet (h : IsTest N y) (P : α → Prop) : MeasurableSet {z ∈ cube K 1 | P (y z)} := by
+-  convert (h.finite.sep P).measurableSet_biUnion fun t _ => h.measurableSet_eq t
++  convert (h.finite.sep P).measurableSet_biUnion (fun t _ => h.measurableSet_eq t) using 1
+   refine Subset.antisymm (fun z m => mem_iUnion₂.2 ⟨y z, ⟨⟨z, m.1, rfl⟩, m.2⟩, m.1, rfl⟩) (iUnion₂_subset fun t p z m => ⟨m.1, m.2 ▸ p.2⟩)
+ 
+ theorem of_dependsOn (h : IsTest N y) (n : M ≠ 0) (d : N ∣ M) (k : ∀ z ∈ cube K 1, ∀ z' ∈ cube K 1, y z' = y z → y' z' = y' z) :
+@@ -75,7 +75,7 @@
+     isBigO_volume_of_eventually_le (.fun_sum (s := .univ) fun i _ => (h i).isBigO) (.of_forall fun δ => le_trans (measureReal_mono ?_
+       (measure_ne_top_of_subset (iUnion_subset fun _ => sep_subset _ _) isCompact_cube.measure_ne_top))
+       (measureReal_iUnion_fintype_le fun i => jumps N (y i) δ))⟩
+-  · convert (measurableSet_cube (r := 1)).inter (.iInter fun i => (h i).measurableSet_eq (t i))
++  · convert (measurableSet_cube (r := 1)).inter (.iInter fun i => (h i).measurableSet_eq (t i)) using 1
+     ext z; simp +contextual [funext_iff]
+   · rintro z ⟨a, z', b, m, n⟩
+     obtain ⟨i, n⟩ := ne_iff.1 n
+@@ -90,7 +90,7 @@
+   have c : IsLocallyConstant fun z : cube K 1 => y z := (IsLocallyConstant.iff_exists_open _).2 fun z =>
+     ⟨(fun z' : cube K 1 => z'.1 - z) ⁻¹' multiples K N, (isOpen_multiples n).preimage (by fun_prop), by simp, fun z' => h z z.2 z' z'.2⟩
+   refine ⟨n, fun z a z' b m => h z a z' b m.2, image_eq_range .. ▸ c.range_finite, fun t => ?_, isBigO_volume_of_eventually_le (isBigO_zero ..) (.of_forall fun δ => ?_)⟩
+-  · convert measurableSet_cube.subtype_image (c.isOpen_fiber t).measurableSet
++  · convert measurableSet_cube.subtype_image (c.isOpen_fiber t).measurableSet using 1
+     ext z; simp [and_comm]
+   · simp [eq_empty_of_forall_notMem (s := jumps N y δ) fun z ⟨a, z', b, m, n⟩ => n (h z a z' b m.2)]
+ 
+@@ -197,7 +197,7 @@
+ theorem closure_edge (n : N ≠ 0) (p : 0 < δ) : closure (edge N y δ) ⊆ edge N y (δ + δ) := fun z m => by
+   have near := (continuous_sub_right z).tendsto' z 0 (sub_self z) (small_mem_nhds n p)
+   obtain ⟨a, l : a - z ∈ small K N δ, -, b, k, ne⟩ := mem_closure_iff_nhds.1 m _ near
+-  refine ⟨closure_minimal (fun _ h => h.1) (isCompact_cube (r := 1)).isClosed m, ?_⟩
++  refine ⟨closure_minimal (s := edge N y δ) (fun _ h => h.1) (isCompact_cube (r := 1)).isClosed m, ?_⟩
+   by_cases e : y a = y z
+   exacts [⟨b, by simpa using add_mem_small k l, e ▸ ne⟩, ⟨a, small_mono dvd_rfl (by linarith) l, fun h => e h.2⟩]
+ 
+--- a/GaussianModel/Foundations/Flow/Constructions.lean
++++ b/GaussianModel/Foundations/Flow/Constructions.lean
+@@ -97,11 +97,13 @@
+ 
+ theorem isNorm_supNorm (ν : GroupSeminorm Z) (h) (comm : ∀ a b, ν (a * b) = ν (b * a)) (c : Continuous ν) : P.IsNorm (P.supNorm ν h) where
+   comm a b := by
+-    change max _ _ = max _ _
++    change max |P.pos (a*b)| (ν (P.phase (a*b))) = max |P.pos (b*a)| (ν (P.phase (b*a)))
+     rw [P.pos_mul, P.pos_mul, add_comm, P.phase.map_mul, P.phase.map_mul, comm]
+   continuous := P.continuous_pos.abs.max (c.comp ((P.continuous_real.comp P.continuous_pos.neg).mul continuous_id))
+   abs_pos_le _ := le_max_left ..
+-  real_le t := max_le (by rw [P.pos_real]) (by simp [phase_apply, P.pos_real, P.real_neg])
++  real_le t := by
++    change max |P.pos (P.real t)| (ν (P.phase (P.real t))) ≤ |t|
++    exact max_le (by rw [P.pos_real]) (by simp [phase_apply, P.pos_real, P.real_neg])
+ 
+ end Pre
+ 
+@@ -129,7 +131,7 @@
+   pos z := z.1.toAdd
+   pos_mul _ _ := rfl
+   continuous_pos := continuous_toAdd.comp continuous_fst
+-  isCompact_ker := by convert (isCompact_singleton (x := (1 : Multiplicative ℝ))).prod (isCompact_univ (X := G)); ext; simp
++  isCompact_ker := by convert (isCompact_singleton (x := (1 : Multiplicative ℝ))).prod (isCompact_univ (X := G)) using 1; ext; simp
+   real t := (.ofAdd t, 1)
+   real_add := by simp
+   pos_real _ := rfl
+@@ -169,7 +171,7 @@
+   pos_mul := by simp
+   continuous_pos := (QuotientGroup.isQuotientMap_mk S).continuous_iff.2 Z.continuous_pos
+   isCompact_ker := by
+-    convert Z.isCompact_ker.image (QuotientGroup.continuous_mk (N := S))
++    convert Z.isCompact_ker.image (QuotientGroup.continuous_mk (N := S)) using 1
+     exact (image_preimage_eq _ QuotientGroup.mk_surjective).symm
+   real t := Z.real t
+   real_add := by simp [Z.real_add]
+@@ -242,3 +244,4 @@
+ instance [IsMulCommutative Z] : IsMulCommutative (Z.quotient S closed le) := (Z.toQuotient S closed le).isMulCommutative
+ 
+ end GaussianFoundations.Flow
++
+--- a/GaussianModel/Foundations/Ideles/UniformDistributionOfSites.lean
++++ b/GaussianModel/Foundations/Ideles/UniformDistributionOfSites.lean
+@@ -69,7 +69,7 @@
+   refine ⟨(f.image F).subset (image_subset_iff.2 fun z m => ?_), fun z _ => ?_⟩
+   · obtain ⟨s, p, q⟩ := e.ge ⟨z, m, rfl⟩
+     exact ⟨s, p, k z m s (sub p) q⟩
+-  convert (f.sep (F · = F z)).measurableSet_biUnion fun s m => h.measurableSet s (sub m.1)
++  convert (f.sep (F · = F z)).measurableSet_biUnion (fun s m => h.measurableSet s (sub m.1)) using 1
+   refine Subset.antisymm (fun z' m => ?_) (iUnion₂_subset fun s p z' m => ⟨m.1, (k s (sub p.1) z' m.1 m.2).trans p.2⟩)
+   obtain ⟨s, p, q⟩ := e.ge ⟨z', m.1, rfl⟩
+   exact mem_iUnion₂.2 ⟨s, ⟨p, (k z' m.1 s (sub p) q).trans m.2⟩, m.1, q.symm⟩
+@@ -79,7 +79,7 @@
+ 
+ theorem IsStep.pi {ι : Type*} [Finite ι] {α : ι → Type*} {y : ∀ i, Adele K → α i} (h : ∀ i, IsStep (y i)) : IsStep fun z i => y i z := by
+   refine ⟨(Finite.pi' fun i => (h i).finite).subset (image_subset_iff.2 fun z m i => ⟨z, m, rfl⟩), fun z m => ?_⟩
+-  convert (measurableSet_cube (r := 1)).inter (.iInter fun i => (h i).measurableSet z m)
++  convert (measurableSet_cube (r := 1)).inter (.iInter fun i => (h i).measurableSet z m) using 1
+   ext z; simp +contextual [funext_iff]
+ 
+ theorem IsStep.prod {y' : Adele K → β} (h : IsStep y) (k : IsStep y') : IsStep fun z => (y z, y' z) :=
+--- a/GaussianModel/Foundations/Theta/CountLimit.lean
++++ b/GaussianModel/Foundations/Theta/CountLimit.lean
+@@ -15,7 +15,7 @@
+ theorem exists_prime {V : Set (Ideles.Class K)} (h : V ∈ 𝓝 1) {P : Place K → Prop} (big : ∀ᶠ p in cofinite, P p) (x₀ : Idele K) :
+     ∀ᶠ x : Idele K in fine K, ∃ p, P p ∧ ↑(x / primeIdele p / x₀) ∈ V ∧ inorm (x / primeIdele p) ≤ Real.exp 1 * inorm x₀ := by
+   have n : {c | c⁻¹ ∈ V ∧ pos c ∈ Set.Icc (-1) 1} ∈ 𝓝 (1 : Ideles.Class K) :=
+-    inter_mem (continuous_inv.tendsto' 1 1 inv_one h) (continuous_pos.tendsto' 1 0 pos_one (Icc_mem_nhds (by simp) one_pos))
++    Filter.Eventually.and (show ∀ᶠ c : Ideles.Class K in 𝓝 1, c⁻¹ ∈ V from continuous_inv.tendsto' 1 1 inv_one h) (show ∀ᶠ c : Ideles.Class K in 𝓝 1, pos c ∈ Set.Icc (-1) 1 from continuous_pos.tendsto' 1 0 pos_one (Icc_mem_nhds (neg_lt_zero.mpr one_pos) one_pos))
+   obtain ⟨f, f1, f0, c, b⟩ := exists_continuous_one_zero_of_isCompact isCompact_singleton isOpen_interior.isClosed_compl
+     (Set.disjoint_singleton_left.2 (not_not.2 (mem_interior_iff_mem_nhds.2 n)))
+   have i := f.continuous.integral_pos_of_hasCompactSupport_nonneg_nonzero (μ := volume) (x := 1) c (fun x => (b x).1) (by simp [f1 rfl])
+--- a/GaussianModel/Foundations/Theta/ThetaCode.lean
++++ b/GaussianModel/Foundations/Theta/ThetaCode.lean
+@@ -17,7 +17,9 @@
+     simp only [w, ← smul_eq_mul, ← integral_indicator_const _ (m _)]
+     rw [← integral_finsetSum _ fun b _ => (integrable_const _).indicator (m b)]
+     refine integral_congr_ae (ae_mem_cube.mono fun z m => .symm <| (Fintype.sum_eq_single ⟨G z, z, m, rfl⟩ fun b n => ?_).trans (by simp [m]))
+-    exact Set.indicator_of_notMem (fun h => n (Subtype.ext h.2.symm)) _
++    apply Set.indicator_of_notMem
++    intro h
++    exact n (Subtype.ext h.2.symm)
+   have one : ∑ b, w b = 1 := by simpa using (I 1).symm
+   have t b := tendsto_nat_floor_mul_div_atTop (a := w b) measureReal_nonneg
+   have := tendsto_finsetSum univ fun b _ => (((t b).div (tendsto_finsetSum univ fun b _ => t b) (by simp [one])).sub_const (w b)).abs
+--- a/GaussianModel/Foundations/Theta/MarkedLine/Admissible.lean
++++ b/GaussianModel/Foundations/Theta/MarkedLine/Admissible.lean
+@@ -91,7 +91,7 @@
+ def part (t : Finset ℕ) : K[X] →ₗ[K] K[X] := ∑ i ∈ t, monomial i ∘ₗ lcoeff K i
+ 
+ omit [NumberField K] in
+-@[simp] theorem coeff_part (t) (p : K[X]) (i) : (part t p).coeff i = if i ∈ t then p.coeff i else 0 := by simp [part, coeff_monomial]
++@[simp] theorem coeff_part (t) (p : K[X]) (i) : (part t p).coeff i = if i ∈ t then p.coeff i else 0 := by simp [part, Finsupp.single_apply, coeff_monomial_apply]
+ 
+ namespace TamePoly
+ 
+@@ -108,7 +108,7 @@
+     rw [coeff_eq_zero_of_natDegree_lt (by omega), coeff_eq_zero_of_natDegree_lt (by omega)]
+ 
+ theorem monomial (hk : Short n k) (h : Tame n f) : TamePoly n fun s => monomial (k s) (f s) :=
+-  of_coeff hk (fun _ => natDegree_monomial_le _) fun e _ _ => ((h.comp e).ite (.const 0)).congr fun _ => coeff_monomial
++  of_coeff hk (fun _ => natDegree_monomial_le _) fun e _ _ => ((h.comp e).ite (.const 0)).congr fun _ => coeff_monomial_apply
+ 
+ theorem C (h : Tame n f) : TamePoly n fun s => C (f s) := monomial (.const 0) h
+ 
+--- a/GaussianModel/Foundations/Hecke/Measures.lean
++++ b/GaussianModel/Foundations/Hecke/Measures.lean
+@@ -54,7 +54,7 @@
+     .ofReal (Module.finrank ℚ K * Real.log 4 * Real.exp 1), by simp, fun a => ?_⟩
+   have f : {v : DegOne K | primeClass v.1 ∈ pos ⁻¹' Icc a (a + 1)}.Finite := (finite_log_le K (a + 1)).subset fun v m => by simpa using m.2
+   have b (v) (m : v ∈ f.toFinset) : Real.log (pnorm v.1) ∈ Icc a (a + 1) := pos_primeClass v.1 ▸ f.mem_toFinset.1 m
+-  rw [primes_apply fun _ m => m.2, primeMass, finsum_mem_eq_finite_toFinset_sum _ f]
++  rw [primes_apply (S := pos ⁻¹' Icc a (a + 1)) (y := a + 1) fun _ m => m.2, primeMass, finsum_mem_eq_finite_toFinset_sum _ f]
+   refine ENNReal.ofReal_le_ofReal ?_
+   calc _ ≤ (∑ v ∈ f.toFinset, Real.log (pnorm v.1)) / Real.exp a := by
+         rw [Finset.sum_div]; gcongr with v m; exact (Real.le_log_iff_exp_le (mod_cast v.2.pos)).1 (b v m).1
+--- a/GaussianModel/Foundations/Hecke/LFunctions/IdealLatticePoisson.lean
++++ b/GaussianModel/Foundations/Hecke/LFunctions/IdealLatticePoisson.lean
+@@ -136,7 +136,8 @@
+       have := congrArg (fun a : 𝓞 K => coords 1 1 (a : K) σ) (b₀.sum_repr (bI i))
+       simp only [map_sum, map_zsmul] at this
+       congr 1
+-      simpa [coords_apply, hb, j, J, Matrix.mul_apply, Basis.toMatrix_apply, mul_comm] using this.symm
++      simp [coords_apply, hb, j, J, Matrix.mul_apply, Basis.toMatrix_apply, mul_comm] at this ⊢
++      exact this.symm
+     rw [this, det_mul, det_mul, det_diagonal, prod_places, ← Int.cast_det, ← Basis.det_apply,
+       ← Ideal.natAbs_det_basis_change b₀ 𝔞 bI]
+     simp [radius, ← exp_nat_mul, mul_div_cancel₀, ← exp_sum, mul_assoc]
+@@ -145,7 +146,7 @@
+     (M := mat (fun σ => radius x (.mk σ)) 1 b) (N := mat (fun σ => radius (-x) (.mk σ)) (-1) b.traceDual) (by
+       ext i k
+       refine (coords_dot inv _ _).trans ?_
+-      simp [one_apply, apply_ite, eq_comm]) fun i => b.equivFun a₀ i
++      simp [Matrix.one_apply, apply_ite, eq_comm]) fun i => b.equivFun a₀ i
+   refine ⟨S, bI.equivFun.symm.toEquiv.hasSum_iff.1 (h₁.congr_fun fun n => ?_), ?_⟩
+   · have := vec (fun σ => radius x (.mk σ)) 1 b (b.equivFun a₀ + fun i => (n i : ℚ))
+     have e : b.equivFun.symm (fun i => (n i : ℚ)) = j (bI.equivFun.symm n) := by simp [hb, Int.cast_smul_eq_zsmul]
+@@ -172,7 +173,7 @@
+     ext i k
+     refine (coords_dot (r := 1) (r' := 1) (by simp) _ _).trans ?_
+     rw [show (b₀ k : K) = b k by simp [b]]
+-    simp [one_apply, apply_ite, eq_comm]
++    simp [Matrix.one_apply, apply_ite, eq_comm]
+   convert ((Equiv.ofBijective n bij).hasSum_iff.2 h₂).div_const (|J.det| : ℝ) using 1
+   · ext c
+     have v := vec (fun σ => radius (-x) (.mk σ)) (-1) b.traceDual fun i => n c i
+--- a/GaussianModel/Foundations/Hecke/LFunctions/Theta.lean
++++ b/GaussianModel/Foundations/Hecke/LFunctions/Theta.lean
+@@ -151,7 +151,10 @@
+     rw [mul_div_cancel₀ _ δ0, sub_add_cancel, map_mul, ← inv_eq_conj (norm_arch δ0)] at u
+     trans (∏ v, exp (-(ψ.t v * I) * (x v / v.mult))) * (c * conj (ψ.harmonic.bell (-x) (b.1 / δ)) * ψ.gaussSum (a / δ * b.1))
+     · rw [G, map_mul, u]; simp [bell, ← exp_conj, neg_div]; ring
+-    · rw [gaussSum, Finset.mul_sum]; congr 2; ext r; ring_nf
++    · rw [gaussSum, Finset.mul_sum]
++      apply congrArg (fun z : ℂ => (∏ v, exp (-(ψ.t v * I) * (x v / v.mult))) * z)
++      refine Finset.sum_congr rfl fun r _ => ?_
++      ring_nf
+   convert A.mul_left (∏ v, exp (-(ψ.t v * I) * (x v / v.mult))) using 1
+   · ext; rw [bell]; ring
+   have m0 : (ψ.𝔪.absNorm : ℂ) ≠ 0 := Nat.cast_ne_zero.2 ψ.absNorm_pos.ne'
+--- a/GaussianModel/Foundations/Hecke/LFunctions/GammaKernel.lean
++++ b/GaussianModel/Foundations/Hecke/LFunctions/GammaKernel.lean
+@@ -58,7 +58,9 @@
+   · have := Measure.integral_comp_mul_left (fun x : ℝ => exp ((s + ψ.shift v) / 2 * x - (π * Real.exp x : ℝ))) 2
+     rw [key (by simpa using pos) Real.pi_pos] at this
+     convert this using 1
+-    · simp only [bump, e]; congr; ext; push_cast; ring_nf
++    · apply integral_congr_ae
++      filter_upwards with x
++      simp [bump, e]; push_cast; ring_nf
+     · simp [gammaAt, e, Gammaℝ_def]; ring_nf
+   · convert key pos Real.two_pi_pos using 1
+     · simp [bump, e, mul_comm]
+--- a/GaussianModel/Foundations/Hecke/LFunctions/Unfolding.lean
++++ b/GaussianModel/Foundations/Hecke/LFunctions/Unfolding.lean
+@@ -24,6 +24,7 @@
+ variable {E Λ : Type*} [NormedAddCommGroup E] [Countable Λ] [MeasurableSpace E] [BorelSpace E] {e : Λ → E} {D : Set E}
+   {μ : Measure E} [μ.IsAddRightInvariant]
+ 
++set_option maxHeartbeats 2000000 in
+ theorem Tiles.hasSum_copies [NormedSpace ℝ V] (h : Tiles e D) (T : Type*) [Finite T] {g : E → V} (i : Integrable g μ) :
+     HasSum (fun n : T × Λ => ∫ x in D, g (x + e n.2) ∂μ) (Nat.card T • ∫ x, g x ∂μ) := by
+   rw [← tsum_const]
+@@ -31,6 +32,7 @@
+     (fun _ => norm_integral_le_integral_norm _) (fun _ => ?_) .of_finite fun _ => ?_ <;> dsimp only
+   exacts [h.hasSum i.norm, h.hasSum i]
+ 
++set_option maxHeartbeats 2000000 in
+ theorem Tiles.hasSum_family [NormedSpace ℝ V] (h : Tiles e D) (T : Type*) [Finite T] {B : Type*} {g : B → E → V}
+     (i : ∀ b, Integrable (g b) μ) (s : Summable fun b => ∫ x, ‖g b x‖ ∂μ) :
+     HasSum (fun n : B × T × Λ => ∫ x in D, g n.1 (x + e n.2.2) ∂μ) (∑' b, Nat.card T • ∫ x, g b x ∂μ) := by
+--- a/GaussianModel/Foundations/Hecke/LFunctions/Continuation.lean
++++ b/GaussianModel/Foundations/Hecke/LFunctions/Continuation.lean
+@@ -156,8 +156,8 @@
+   refine p.trans_le (d.apply_le_of_iteratedDeriv_alternating (fun n h => ?_) (by norm_num [Complex.le_def]))
+   clear h
+   induction n using Nat.case_strong_induction_on with
+-  | hz => simpa using p.le
+-  | hi n ih =>
++  | zero => simpa using p.le
++  | succ n ih =>
+     rw [iteratedDeriv_succ', de.iteratedDeriv_eq, iteratedDeriv_mul d.contDiff.contDiffAt an.deriv.contDiffAt, Finset.mul_sum]
+     refine Finset.sum_nonneg fun i m => ?_
+     obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le (Finset.mem_range_succ_iff.1 m)
+--- a/GaussianModel/Foundations/Hecke/Equidistribution.lean
++++ b/GaussianModel/Foundations/Hecke/Equidistribution.lean
+@@ -126,7 +126,7 @@
+   have : primes K (pos ⁻¹' Icc a b) ≤ primes K (⋃ n ∈ Finset.range (⌊b - a⌋₊ + 1), pos ⁻¹' Icc (a + n) (a + n + 1)) := measure_mono fun z m =>
+     mem_iUnion₂.2 ⟨⌊pos z - a⌋₊, Finset.mem_range_succ_iff.2 (Nat.floor_mono (by linarith [m.2])),
+       by linarith [Nat.floor_le (sub_nonneg.2 m.1)], by linarith [Nat.lt_floor_add_one (pos z - a)]⟩
+-  grw [measure_biUnion_finset_le, Finset.sum_le_card_nsmul _ _ _ fun _ _ => le _, primes_apply fun _ m => m.2, nsmul_eq_mul,
++  grw [measure_biUnion_finset_le, Finset.sum_le_card_nsmul _ _ _ fun _ _ => le _, primes_apply (S := pos ⁻¹' Icc a b) (y := b) fun _ m => m.2, nsmul_eq_mul,
+     ENNReal.ofReal_le_iff_le_toReal (by finiteness), ENNReal.toReal_mul, ENNReal.toReal_natCast, Finset.card_range, Nat.cast_succ,
+     Nat.floor_le p] at this
+   simp only [mem_preimage, pos_primeClass] at this
+--- a/GaussianModel/Foundations/Fibres/SortedChains.lean
++++ b/GaussianModel/Foundations/Fibres/SortedChains.lean
+@@ -24,7 +24,6 @@
+     cases r; · simp
+     grw [step, ih, ih]
+     · rw [binTail_succ]; push_cast; linarith
+-    · linarith
+ 
+ theorem exists_level {p ε : ℝ} (e : ℝ) (e0 : 0 ≤ e) (hε : 0 < ε) (l : ε ≤ p) (p1 : p ≤ 1) : ∃ m r : ℕ, (p - ε) * (m + 1) ≤ r ∧ r ≤ m + 1 ∧
+     1 - binTail p (m + 1) r ≤ ε ∧ (m + 1) * (1 - binTail p m r) * e ≤ ε := by
+--- a/GaussianModel/Foundations/Graphs/OrderRatios.lean
++++ b/GaussianModel/Foundations/Graphs/OrderRatios.lean
+@@ -107,7 +107,7 @@
+     · obtain ⟨a, ha, l⟩ := exists_lt_tail l
+       exact (low r (le_trans (by positivity) ha.le) hb l).not_gt ha
+     · obtain ⟨e, he, l⟩ := exists_lt_tail l
+-      have := (le_div_iff₀ (hb.trans_lt he)).1 (csInf_le ⟨0, fun _ h => h.1⟩ (mem r (by positivity) (hb.trans_lt he) l))
++      have := (le_div_iff₀ (hb.trans_lt he)).1 (csInf_le (s := S) ⟨0, fun _ h => h.1⟩ (mem r (by positivity) (hb.trans_lt he) l))
+       nlinarith
+   refine ⟨_, pos, fun I I' r b => (le_total 0 b).elim (key I I' r b) fun hb => ?_⟩
+   simpa [tail, ENNReal.ofReal_of_nonpos hb, ENNReal.ofReal_of_nonpos (mul_nonpos_of_nonneg_of_nonpos pos.le hb)] using key I I' r 0 le_rfl
+--- a/GaussianModel/Foundations/Graphs/Normalisation.lean
++++ b/GaussianModel/Foundations/Graphs/Normalisation.lean
+@@ -47,7 +47,9 @@
+   filter_upwards [I.ae_sound y, I.ae_sound (τ • y)] with v s s'
+   by_cases m : v ∈ y.Ω univ
+   · simp [I.scale_eq (s' (o ▸ m)), meet_smul, Point.offset_smul m, h v (s m)]
+-  · rw [scale, scale, indicator_of_notMem fun h => m (o ▸ h.1), indicator_of_notMem fun h => m h.1, mul_zero]
++  · have m' : v ∉ I.sound (τ • y) := fun h => m (o ▸ h.1)
++    have m'' : v ∉ I.sound y := fun h => m h.1
++    simp [scale, m', m'']
+ 
+ theorem scale_smul : ∀ᶠ y in c.generic, ∀ τ : Z, ∀ᵐ v, I.scale (τ • y) v = Z.exp τ * I.scale y v := by
+   obtain ⟨m, hm⟩ := I.exists_spread
+@@ -89,7 +91,8 @@
+     refine lintegral_congr fun σ => ?_
+     rw [← mul_assoc, ← ENNReal.ofReal_mul (Z.exp_pos _).le, mul_comm (Z.exp τ⁻¹), ← Z.exp_mul, mul_inv_cancel_right]⟩
+   obtain ⟨r, hr⟩ : ∃ r : NNReal, μ = r • volume := ⟨μ.inv.haarScalarFactor volume, by
+-    ext S; simpa using congrArg (· S⁻¹) (Measure.isMulLeftInvariant_eq_smul μ.inv volume)⟩
++    open scoped Pointwise in
++      ext S; simpa using congrArg (· S⁻¹) (Measure.isMulLeftInvariant_eq_smul μ.inv volume)⟩
+   have r0 : r ≠ 0 := by
+     rintro rfl
+     have := ae_neBot.2 (I.spread_ne_zero hm)
+--- a/GaussianModel/Foundations/Graphs/TranslationDegree.lean
++++ b/GaussianModel/Foundations/Graphs/TranslationDegree.lean
+@@ -167,8 +167,8 @@
+   simp only [c.tr_one] at s1
+   have r0 : 0 < rk X := rX ▸ pow_pos r _
+   rw [← s1, ← s u, ← rX, one_sub_div r0.ne', ← mul_div_assoc, div_lt_div_iff_of_pos_right r0] at bad
+-  refine bad.not_ge (le_trans ?_ (key.trans (measureReal_mono fun y (m : y < _) => (le_abs' (a := d) (b := y / (j + 1) + h)).2 (.inl ?_))))
+-  · refine mul_le_mul_of_nonneg_left (sub_le_sub_left (measureReal_mono fun y (m : _ ≤ y) =>
++  refine bad.not_ge (le_trans ?_ (key.trans (measureReal_mono fun y (m : y < 1 - (k : ℝ)) => (le_abs' (a := d) (b := y / (j + 1) + h)).2 (.inl ?_))))
++  · refine mul_le_mul_of_nonneg_left (sub_le_sub_left (measureReal_mono (s₁ := Set.Ici (-((j + 1 : ℝ) * (h' - 2 * d)) - (j + 1 : ℝ) * d)) fun y (m : -((j + 1 : ℝ) * (h' - 2 * d)) - (j + 1 : ℝ) * d ≤ y) =>
+       (le_abs' (a := d) (b := y / (j + 1) + h')).2 (.inr ?_)) _) hρ.le
+     rw [← sub_le_iff_le_add, le_div_iff₀ n0]; linarith
+   · rw [← le_sub_iff_add_le, div_le_iff₀ n0]; linarith
+--- a/GaussianModel/Foundations/Graphs/Heights/OrderStatistics.lean
++++ b/GaussianModel/Foundations/Graphs/Heights/OrderStatistics.lean
+@@ -111,7 +111,9 @@
+         lintegral_mono fun e => by
+           by_cases l : wordOrder k e < ∞
+           · simp only [Nat.sub_eq_zero_of_le (le_hits l), Nat.cast_zero, tsub_zero, ← wordOrder_eq h]
+-            exact (measure_mono fun a ha => ha.1).trans (volume_below _).le
++            refine le_trans (measure_mono ?_) (volume_below _).le
++            intro a ha
++            exact ha.1
+           · simp [l]
+     _ = _ := by
+       rw [lintegral_lintegral_swap (by exact ((C.comp measurable_hits_upTo).sub (M.comp measurable_fst)).aemeasurable)]
+@@ -136,7 +138,9 @@
+         obtain l | l := eq_or_ne (wordOrder k e) ∞
+         · simp [l]
+         rw [Measure.restrict_apply' measurableSet_Ioc]
+-        refine (measure_mono (t := Set.Icc (wordOrder k e).toReal J) fun b hb => ⟨ENNReal.toReal_le_of_le_ofReal hb.2.1.le hb.1, hb.2.2⟩).trans ?_
++        refine le_trans (measure_mono (t := Set.Icc (wordOrder k e).toReal J) ?_) ?_
++        · intro b hb
++          exact ⟨ENNReal.toReal_le_of_le_ofReal hb.2.1.le hb.1, hb.2.2⟩
+         simp [ENNReal.ofReal_sub, l]
+     _ ≤ _ := by
+       rw [wordOrder_eq h]
+--- a/GaussianModel/Foundations/Graphs/Boxes/LevelLimits.lean
++++ b/GaussianModel/Foundations/Graphs/Boxes/LevelLimits.lean
+@@ -73,6 +73,6 @@
+   calc _ ≤ H * (H * b) * ω (H * b) / (t₃ - t₂) / c ^ 2 := (le_div_iff₀' (by positivity)).2 <|
+         ge_of_tendsto (x := 𝓝[>] ω (H * b)) (((tendsto_id.mono_left nhdsWithin_le_nhds).const_mul _).div_const _) (eventually_nhdsWithin_of_forall (key b hb))
+     _ = H ^ 2 / (c ^ 2 * (t₃ - t₂)) * b * ω (H * b) := by field_simp
+-    _ ≤ _ := by gcongr; exacts [le_max_right .., mono (mul_pos hH hb) (mem_Ioi.2 (by positivity)) (by gcongr; simp)]
++    _ ≤ _ := by gcongr; exacts [le_max_right .., mono (mul_pos hH hb) (mem_Ioi.2 (by positivity)) (mul_le_mul_of_nonneg_right (le_max_left ..) hb.le)]
+ 
+ end GaussianFoundations.Boxes
+--- a/GaussianModel/Foundations/Graphs/Boxes/Main.lean
++++ b/GaussianModel/Foundations/Graphs/Boxes/Main.lean
+@@ -33,11 +33,14 @@
+   simp only [integrand, Pi.smul_apply, smul_eq_mul]
+   rw [mul_left_comm _ a, s.isEven.smul ha (h.1 _) (mul_nonneg (inv_pos.2 (Z.exp_pos _)).le (p'.1 _)) (p.1 _), mul_left_comm]
+ 
++set_option maxHeartbeats 850000 in
+ theorem Settled.adj (s : Settled y) (h : IsProfile ψ) (p' : IsProfile φ') (p : IsProfile φ) : y.Λ (Z.adj ψ) φ φ' = y.Λ ψ φ' φ := by
+   let e := (Homeomorph.shearMulRight Z).trans ((Homeomorph.inv Z).prodCongr (.refl Z))
+   have m : MeasurePreserving e := ((Measure.measurePreserving_inv _).prod (.id _)).comp (measurePreserving_prod_mul ..)
+   rw [s.rules.formula h p' p, s.rules.formula h.adj p p', ← m.integral_comp e.measurableEmbedding]
+-  congr with ⟨σ, θ⟩
++  apply integral_congr_ae
++  filter_upwards with v
++  rcases v with ⟨σ, θ⟩
+   have := Z.exp_pos σ
+   have H := s.isEven.smul this (h.1 σ) (p.1 (σ * θ)) (mul_nonneg (inv_pos.2 this).le (p'.1 θ))
+   rw [mul_inv_cancel_left₀ this.ne', s.isEven.symm (ψ σ)] at H
+@@ -46,6 +49,27 @@
+ 
+ variable (c)
+ 
++private theorem box_formula {c : Curve L Z} [MovingDivisors c] [Graphs c] {x : c.Point}
++    (s : Settled x) (h : IsProfile ψ) (p' : IsProfile φ') (p : IsProfile φ) :
++    x.Λ ψ φ' φ = Graphs.boxIntegral (ell x.Λ) ψ φ' φ := by
++  simpa only [Graphs.boxIntegral, integrand] using s.rules.formula h p' p
++
++private theorem all_mono {f : ℝ → ℝ → ℝ → ℝ} (F : IsEven f)
++    {m a b m' a' b' : ℝ} (l : m' ≤ m) (l' : a ≤ a') (l'' : b ≤ b') :
++    f m a b ≤ f m' a' b' := by
++  have z (x : ℝ) := le_max_right x 0
++  rw [F.clamp, F.clamp m' a']
++  exact (F.anti (z m') (z a) (z b) (by gcongr)).trans
++    (F.mono (z m') (z a) (z b) (by gcongr) (by gcongr))
++
++private theorem all_smul {f : ℝ → ℝ → ℝ → ℝ} (F : IsEven f)
++    {h : ℝ} (m a b : ℝ) (p : 0 < h) :
++    f (h*m) (h*a) (h*b) = h^2 * f m a b := by
++  have z (x : ℝ) := le_max_right x 0
++  rw [F.clamp, F.clamp m, ← F.smul p (z _) (z _) (z _)]
++  simp only [mul_max_of_nonneg _ _ p.le, mul_zero]
++
++set_option maxHeartbeats 1100000 in
+ theorem exists_boxes : Nonempty (GraphBoxes c) := by
+   obtain ⟨y, s, C, hC, T⟩ := ((eventually_generic_settled c).and (thin c)).exists
+   have R := s.rules
+@@ -54,15 +78,13 @@
+   have z (x : ℝ) := le_max_right x 0
+   exact ⟨{
+     ℓ := ell y.Λ, isEven := F, continuous := F.continuous, symm := F.symm, zero := F.zero
+-    nonneg m a b := F.clamp m a b ▸ F.nonneg (z _) (z _) (z _)
+-    mono {m a b m' a' b'} l l' l'' := by
+-      rw [F.clamp, F.clamp m' a']
+-      exact (F.anti (z m') (z _) (z _) (by gcongr)).trans (F.mono (z _) (z _) (z _) (by gcongr) (by gcongr))
+-    smul m a b p := by rw [F.clamp, F.clamp m, ← F.smul p (z _) (z _) (z _)]; simp only [mul_max_of_nonneg _ _ p.le, mul_zero]
+-    Λ_eq h p' p := s.2.mono fun y e => (e _ _ _ h p' p).trans (R.formula h p' p)
++    nonneg m a b := (F.nonneg (z m) (z a) (z b)).trans_eq (F.clamp m a b).symm
++    mono := all_mono F
++    smul := all_smul F
++    Λ_eq h p' p := s.2.mono fun y e => (e _ _ _ h p' p).trans (box_formula s h p' p)
+     thin := ⟨C, hC, fun _ _ _ => F.thin T⟩
+     thin_lipschitz lip := F.thin_lipschitz hC T ((c.drift_le_mul lip).imp fun C H h p => (c.modulus_mem A 1 p).2.trans (by simpa using H h p))
+-    exc_le k' _ h p' p d r o l := (s.exc_sections_copy_le h p' p k' d r o l).trans_eq (R.formula h p' p)
++    exc_le k' _ h p' p d r o l := (s.exc_sections_copy_le h p' p k' d r o l).trans_eq (box_formula s h p' p)
+     adj_bump := R.adj_bump (fun _ m => s.symmetric m.1) hC T (by simpa using c.tendsto_modulus A 1) }⟩
+ 
+ instance : GraphBoxes c := (exists_boxes c).some
+--- a/GaussianModel/Foundations/ArtinReciprocity/FrobeniusArtinMap.lean
++++ b/GaussianModel/Foundations/ArtinReciprocity/FrobeniusArtinMap.lean
+@@ -9,7 +9,7 @@
+ theorem isMaximal_of_prime {𝔮 : Ideal (𝓞 F)} (h : 𝔮.absNorm.Prime) : 𝔮.IsMaximal :=
+   (isPrime_of_irreducible_absNorm h).isMaximal fun e => h.ne_zero (by simp [e])
+ 
+-theorem frob_iff [IsGalois F K] {g : Gal(K/F)} {P : Ideal (𝓞 K)} : IsArithFrobAt (𝓞 F) g P ↔ ∀ x, g • x - x ^ (P.under (𝓞 F)).absNorm ∈ P := .rfl
++theorem frob_iff [IsGalois F K] {g : Gal(K/F)} {P : Ideal (𝓞 K)} : IsArithFrobAt (𝓞 F) g P ↔ ∀ x, g • x - x ^ (P.under (𝓞 F)).absNorm ∈ P := by rw [Ideal.absNorm_eq_natCard]; rfl
+ 
+ theorem relNorm_eq_under {P : Ideal (𝓞 K)} [P.IsMaximal] (h : ∀ x, x - x ^ (P.under (𝓞 F)).absNorm ∈ P) :
+     relNorm (𝓞 F) P = P.under (𝓞 F) := by
+@@ -17,7 +17,7 @@
+   let := Fintype.ofFinite (𝓞 K ⧸ P)
+   have l : 1 < (P.under (𝓞 F)).absNorm := HeightOneSpectrum.one_lt_absNorm ⟨P.under (𝓞 F), inferInstance, NeZero.ne _⟩
+   have d : P.absNorm - 1 ∣ (P.under (𝓞 F)).absNorm - 1 := by
+-    rw [show P.absNorm = Fintype.card (𝓞 K ⧸ P) from Nat.card_eq_fintype_card (α := 𝓞 K ⧸ P), ← FiniteField.forall_pow_eq_one_iff]
++    rw [show P.absNorm = Fintype.card (𝓞 K ⧸ P) from (Ideal.absNorm_eq_natCard _).trans (Nat.card_eq_fintype_card (α := 𝓞 K ⧸ P)), ← FiniteField.forall_pow_eq_one_iff]
+     intro x
+     obtain ⟨y, e⟩ := Ideal.Quotient.mk_surjective x.1
+     rw [← mul_eq_right (b := x), ← pow_succ, Nat.sub_add_cancel l.le, Units.ext_iff, Units.val_pow_eq_pow_val, ← e]
+@@ -76,9 +76,10 @@
+     · rw [← under_under (B := 𝓞 K) P] at a ⊢
+       refine (hf _ _ inferInstance a (frob_iff.2 fun x => ?_)).symm
+       have : algebraMap _ (𝓞 L) ((ρ γ).1 • x) = γ • algebraMap _ (𝓞 L) x := RingOfIntegers.ext (γ.restrictNormal_commutes K x)
+-      rw [under_under, mem_comap, map_sub, map_pow, this]; exact h _
+-    have e : γ ζ = ζ ^ (P.under (𝓞 F)).absNorm :=
+-      congrArg (algebraMap (𝓞 L) L) (h.apply_of_pow_eq_one hζ.toInteger_isPrimitiveRoot.pow_eq_one (by simpa using b.notMem IsPrime.ne_top') :)
++      rw [under_under, mem_comap, map_sub, map_pow, this, Ideal.absNorm_eq_natCard]; exact h _
++    have e : γ ζ = ζ ^ (P.under (𝓞 F)).absNorm := by
++      rw [Ideal.absNorm_eq_natCard]
++      exact congrArg (algebraMap (𝓞 L) L) (h.apply_of_pow_eq_one hζ.toInteger_isPrimitiveRoot.pow_eq_one (by simpa using b.notMem IsPrime.ne_top') :)
+     rw [← hζ.autToPow_spec F γ, (hζ.isOfFinOrder (NeZero.ne M)).pow_eq_pow_iff_modEq, ← hζ.eq_orderOf, ← ZMod.natCast_eq_natCast_iff] at e
+     simpa [ρ] using e
+   let E := IntermediateField.fixedField (Subgroup.closure (H.comap ρ : Set Gal(L/F)))
+@@ -90,13 +91,13 @@
+     rw [← val P e.symm a b h, mem] at m
+     refine ⟨P.under _, inferInstance, (relNorm_eq_under fun x => ?_).trans ((under_under P).trans e.symm)⟩
+     have : algebraMap _ (𝓞 L) (x : 𝓞 E) = γ • algebraMap _ (𝓞 L) x := RingOfIntegers.ext (m x.1).symm
+-    rw [under_under, mem_comap, map_sub, this, map_pow]; exact h _
++    rw [under_under, mem_comap, map_sub, this, map_pow, Ideal.absNorm_eq_natCard]; exact h _
+   obtain ⟨P, _, ⟨o⟩⟩ := 𝔭.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 L)
+   obtain ⟨γ, h⟩ := exists_frob E P
+   have u : P.under (𝓞 F) = p := by
+     rw [← under_under (B := 𝓞 E), ← o]; exact (IsMaximal.eq_of_le ‹_› IsPrime.ne_top' (e ▸ relNorm_le_comap _ 𝔭)).symm
+   rw [frob_iff, ← o, ← absNorm_relNorm (𝓞 F), e, ← u] at h
+-  rw [← val P u a b (γ := γ.restrictScalars F) h, mem]
++  rw [← val P u a b (γ := γ.restrictScalars F) (frob_iff.2 h), mem]
+   exact γ.commutes
+ 
+ end GaussianFoundations.Artin
+--- a/GaussianModel/Foundations/ArtinReciprocity/ProductOfPrimes.lean
++++ b/GaussianModel/Foundations/ArtinReciprocity/ProductOfPrimes.lean
+@@ -27,7 +27,7 @@
+   have := isMaximal_of_prime p
+   have := Fact.mk p
+   let := Fintype.ofFinite (𝓞 T ⧸ 𝔮)
+-  have j : 𝓞 T →+* ZMod 𝔮.absNorm := (ZMod.ringEquivOfPrime (𝓞 T ⧸ 𝔮) p Fintype.card_eq_nat_card).symm.toRingHom.comp (Ideal.Quotient.mk 𝔮)
++  have j : 𝓞 T →+* ZMod 𝔮.absNorm := (ZMod.ringEquivOfPrime (𝓞 T ⧸ 𝔮) p (Fintype.card_eq_nat_card.trans (Ideal.absNorm_eq_natCard 𝔮).symm)).symm.toRingHom.comp (Ideal.Quotient.mk 𝔮)
+   have nz {m : ℕ} (a : 0 < m) (b : m < 𝔮.absNorm) := mt (ZMod.natCast_eq_zero_iff ..).1 (Nat.not_dvd_of_pos_of_lt a b)
+   have := NeZero.mk (nz hn (by omega))
+   refine ⟨_, by omega, p, (j ζ)⁻¹, .inv (Polynomial.isRoot_cyclotomic_iff.1 ?_), fun i => ⟨(j (β i))⁻¹, ?_⟩⟩
+--- a/GaussianModel/Foundations/ArtinReciprocity/LatticeHerbrandQuotient.lean
++++ b/GaussianModel/Foundations/ArtinReciprocity/LatticeHerbrandQuotient.lean
+@@ -46,7 +46,12 @@
+   · simpa [v, smul_prod', mul_smul] using ((Equiv.mulRight g).bijective.prod_comp fun h => g • h⁻¹ • u (h • x)).symm
+   have e (x y) : |ι (v x) y - Fintype.card G * if y = x then t else 0| ≤ Fintype.card G * B := by
+     have : ι (v x) = ∑ g : G, ι (g⁻¹ • u (g • x)) := map_sum f (fun g : G => Additive.ofMul (g⁻¹ • u (g • x))) univ
+-    simpa [this, act] using norm_sum_le_of_le (E := ℝ) univ fun (g : G) _ => le (g • x) (g • y)
++    have q (g : G) : |ι (u (g • x)) (g • y) - (if y = x then t else 0)| ≤ B := by
++      simpa only [(MulAction.injective g).eq_iff] using le (g • x) (g • y)
++    have l : |∑ g : G, (ι (u (g • x)) (g • y) - (if y = x then t else 0))| ≤ Fintype.card G * B := by
++      rw [← nsmul_eq_mul, ← Finset.card_univ, ← Finset.sum_const]
++      simpa only [Real.norm_eq_abs] using (norm_sum_le_of_le (E := ℝ) (f := fun g : G => ι (u (g • x)) (g • y) - (if y = x then t else 0)) univ (fun g _ => by simpa using q g))
++    simpa [this, act, Finset.sum_sub_distrib] using l
+   refine Matrix.linearIndependent_rows_of_det_ne_zero (A := .of (ι ∘ v)) (det_ne_zero_of_sum_row_lt_diag fun x => ?_)
+   have a : ∑ y ∈ univ.erase x, |ι (v x) y| ≤ ∑ y ∈ univ.erase x, Fintype.card G * B :=
+     sum_le_sum fun y k => by simpa [ne_of_mem_erase k] using e x y
+--- a/GaussianModel/Foundations/ArtinReciprocity/Main.lean
++++ b/GaussianModel/Foundations/ArtinReciprocity/Main.lean
+@@ -36,7 +36,7 @@
+     obtain ⟨Q, _, ⟨rfl⟩⟩ := q.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 K)
+     obtain ⟨g, k⟩ := exists_frob F Q
+     rw [← hf Q g ‹_› a k, b.trans e] at k
+-    rw [← relNorm_eq_under k] at a c
++    rw [← relNorm_eq_under (F := F) (P := Q) (frob_iff.1 k)] at a c
+     rw [P w, ← c, norm _ (away_relNorm.1 a)]
+   let T := (fun 𝔞 => (art 𝔞, ψ 𝔞)) '' {𝔞 | Away r 𝔞}
+   have inj : T.InjOn Prod.fst := by
+--- a/GaussianModel/Foundations/Hecke/LFunctions/VerticalIntegrals.lean
++++ b/GaussianModel/Foundations/Hecke/LFunctions/VerticalIntegrals.lean
+@@ -159,30 +159,62 @@
+   · exact (k A y).trans (by rw [Real.norm_of_nonpos l, neg_mul_neg]; gcongr; simp)
+   · exact (k (-A) y).trans (by rw [Real.norm_of_nonneg l]; gcongr; simp)
+ 
++private theorem gauss_split_identity (u v w x : ℂ) (hu : u ≠ 0) (hv : v ≠ 0) :
++    w / u = (w * v - x) / u / v + x * (u * v)⁻¹ := by
++  field_simp
++  ring
++
++private theorem residue_algebra (u a b c d v w : ℂ) (p : (u - -1) * v = c - d) :
++    (u + 1) * (w + a * (b * (u - -1)) * v - a * b * c) =
++      (u + 1) * w - a * (b * (u - -1)) * d := by
++  linear_combination a * (b * (u - -1)) * p
++
++private theorem residue_thin (h : Mild f) (ρ : ℂ) :
++    Thin (fun s => _root_.dslope (fun z => cexp (z ^ 2) * (f z * (z - -1))) ρ s / (s - -1)) 0 2 := by
++  let Q (s : ℂ) := cexp (s ^ 2) * (f s * (s - -1))
++  obtain ⟨B, k⟩ := (h.mul (Mild.id.sub (Mild.const (-1)))).gauss_le 0 2 0
++  have ne {s : ℂ} (h : 0 ≤ s.re) : s - -1 ≠ 0 := ne_zero_of_re_pos (by simp; linarith)
++  have hf := h.1
++  have d : Differentiable ℂ Q := by unfold Q; fun_prop
++  refine Thin.of_sq ((entire_dslope d ρ).differentiableOn.div (by fun_prop) fun s m => ne m.1) ρ (-1)
++    (C := |B + ‖Q ρ‖|) ?_
++  intro s m
++  rw [mul_left_comm, div_mul_cancel₀ _ (ne m.1), ← smul_eq_mul, sub_smul_dslope]
++  have l : ‖Q s‖ ≤ B := (k s m).trans_eq (by simp)
++  exact (norm_sub_le_of_le l le_rfl).trans ((le_abs_self (B + _)).trans
++    (le_mul_of_one_le_right (abs_nonneg _) (by simp)))
++
+ theorem Mild.residue (h : Mild f) {ρ : ℂ} (lt : ρ.re < 2) :
+     ∃ C, ∀ y ≥ (0 : ℝ), ‖(ρ + 1) * (vert (fun s => cexp (s ^ 2) * f s / (s - ρ)) 2 y - cexp (ρ ^ 2) * f ρ * cexp (ρ * y))‖ ≤ C := by
+-  let Q (s) := cexp (s ^ 2) * (f s * (s - -1))
+-  obtain ⟨B, k⟩ := (h.mul (id.sub (const (-1)))).gauss_le 0 2 0
+-  have ne {s : ℂ} (h : 0 ≤ s.re) : s - -1 ≠ 0 := ne_zero_of_re_pos (by simp; linarith)
+-  have := h.1
+-  have T : Thin (fun s => _root_.dslope Q ρ s / (s - -1)) 0 2 :=
+-    .of_sq ((entire_dslope (by fun_prop) ρ).differentiableOn.div (by fun_prop) fun s m => ne m.1) ρ (-1) (C := |B + ‖Q ρ‖|) fun s m => by
+-      rw [mul_left_comm, div_mul_cancel₀ _ (ne m.1), ← smul_eq_mul, sub_smul_dslope]
+-      exact (norm_sub_le_of_le ((k s m).trans_eq (by simp)) le_rfl).trans
+-        ((le_abs_self (B + _)).trans (le_mul_of_one_le_right (abs_nonneg _) (by simp)))
+-  obtain ⟨C, l⟩ := norm_vert_le (fun s => _root_.dslope Q ρ s / (s - -1)) 0
++  let Q (s : ℂ) := cexp (s ^ 2) * (f s * (s - -1))
++  let g (s : ℂ) := _root_.dslope Q ρ s / (s - -1)
++  let k (s : ℂ) := ((s - ρ) * (s - -1))⁻¹
++  have T : Thin g 0 2 := residue_thin h ρ
++  obtain ⟨C, l⟩ := norm_vert_le g 0
+   have m : (-1 : ℂ).re < 2 := by norm_num
+   refine ⟨‖ρ + 1‖ * C + ‖Q ρ‖ * 1, fun y hy => ?_⟩
+-  have p := vert_poles lt m y
+-  rw [max_eq_left hy] at p
+-  rw [vert_congr (g := fun s => _root_.dslope Q ρ s / (s - -1) + Q ρ * ((s - ρ) * (s - -1))⁻¹) fun s e => ?_,
+-    vert_add (T.integrable (by simp)) (((thin_poles lt m).integrable (by simp)).const_mul _), vert_mul, ← T.shift zero_le_two]
+-  · refine .trans (le_of_eq (congrArg _ ?_)) (norm_sub_le_of_le (norm_mul_le_of_le le_rfl ((l y).trans_eq (by simp)))
+-      (norm_mul_le_of_le le_rfl (by simpa [norm_exp] : ‖cexp (-1 * y)‖ ≤ 1)))
+-    linear_combination Q ρ * p
+-  have n : s ≠ ρ := by grind
+-  have := sub_ne_zero.2 n
+-  have := ne (s := s) (by simp [e])
+-  rw [dslope_of_ne _ n, slope_def_field]; simp only [Q]; field_simp; ring
++  have p : (ρ - -1) * vert k 2 y = cexp (ρ * y) - cexp (-1 * y) := by
++    simpa only [max_eq_left hy] using vert_poles lt m y
++  have split : vert (fun s => cexp (s ^ 2) * f s / (s - ρ)) 2 y =
++      vert g 0 y + Q ρ * vert k 2 y := by
++    have e : vert (fun s => cexp (s ^ 2) * f s / (s - ρ)) 2 y =
++        vert (fun s => g s + Q ρ * k s) 2 y := by
++      apply vert_congr
++      intro s hs
++      have n : s ≠ ρ := by intro he; exact lt.ne (he ▸ hs)
++      have w : s - -1 ≠ 0 := ne_zero_of_re_pos (by simp [hs]; norm_num)
++      dsimp only [g, k]
++      rw [dslope_of_ne _ n, slope_def_field]
++      simpa only [Q, mul_assoc] using
++        gauss_split_identity (s - ρ) (s - -1) (cexp (s ^ 2) * f s) (Q ρ) (sub_ne_zero.mpr n) w
++    have i := T.integrable (σ := 2) (by simp)
++    have j := (thin_poles lt m).integrable (σ := 2) (by simp)
++    rw [e, vert_add (f := g) (g := fun s => Q ρ * k s) i (j.const_mul (Q ρ)), vert_mul (f := k), ← T.shift zero_le_two]
++  have bound : ‖vert g 0 y‖ ≤ C := by simpa only [zero_mul, Real.exp_zero, mul_one] using l y
++  have damp : ‖cexp (-1 * y)‖ ≤ 1 := by simpa [norm_exp]
++  rw [split]
++  unfold Q
++  rw [residue_algebra ρ (cexp (ρ ^ 2)) (f ρ) _ _ _ _ p]
++  exact norm_sub_le_of_le (norm_mul_le_of_le le_rfl bound) (norm_mul_le_of_le le_rfl damp)
+ 
+ end GaussianFoundations.HeckeCharacters₂
+--- a/GaussianModel/Foundations/Hecke/LFunctions/Perron.lean
++++ b/GaussianModel/Foundations/Hecke/LFunctions/Perron.lean
+@@ -6,6 +6,52 @@
+ open scoped Real
+ 
+ variable {c : ℕ → ℂ} {G : ℂ → ℂ} {m : ℂ} {σ δ M X : ℝ}
++
++private theorem riesz_pole_algebra {X v : ℂ} (m w : ℂ) (x : X ≠ 0)
++    (p : (1 - -1) * v = X - X⁻¹) :
++    m * (X ^ 2 - 1) / 2 + X * w = X * (m * v + w) := by
++  linear_combination -m * X / 2 * p + m / 2 * mul_inv_cancel₀ x
++
++private theorem riesz_term (z : c 0 = 0) (h : 1 ≤ X) (n : ℕ) :
++    c n * (max (X - n) 0 : ℝ) =
++      (X : ℂ) * (c n * vert (fun s => ((s - 0) * (s - -1))⁻¹) 2 (Real.log X - Real.log n)) := by
++  have a : (0 : ℂ).re < 2 := by simp
++  have b : (-1 : ℂ).re < 2 := by norm_num
++  have pos : 0 < X := by linarith
++  have x : (X : ℂ) ≠ 0 := mod_cast pos.ne'
++  obtain rfl | p := n.eq_zero_or_pos
++  · simp [z]
++  have p : (0 : ℝ) < n := mod_cast p
++  have v := vert_poles a b (Real.log X - Real.log n)
++  rw [zero_sub, neg_neg, one_mul] at v
++  rw [v]
++  obtain l | l := le_total X n
++  · rw [max_eq_right (sub_nonpos.2 l), max_eq_right (sub_nonpos.2 (Real.log_le_log pos l))]; simp
++  · rw [max_eq_left (sub_nonneg.2 l), max_eq_left (sub_nonneg.2 (Real.log_le_log p l)), neg_one_mul, exp_neg, ← ofReal_exp,
++        Real.exp_sub, Real.exp_log p, Real.exp_log pos]
++    simp; field_simp
++
++private theorem riesz_split (le : σ ≤ 2) (T : Thin (fun s => G s / (s * (s + 1))) σ 2)
++    (e : ∀ s : ℂ, s.re = 2 → LSeries c s = m * s / (s - 1) + G s) (y : ℝ) :
++    vert (fun s => LSeries c s * ((s - 0) * (s - -1))⁻¹) 2 y =
++      m * vert (fun s => ((s - 1) * (s - -1))⁻¹) 2 y +
++      vert (fun s => G s / (s * (s + 1))) σ y := by
++  have b : (-1 : ℂ).re < 2 := by norm_num
++  have d : (1 : ℂ).re < 2 := by simp
++  let u (s : ℂ) := ((s - 1) * (s - -1))⁻¹
++  let w (s : ℂ) := G s / (s * (s + 1))
++  have q : vert (fun s => LSeries c s * ((s - 0) * (s - -1))⁻¹) 2 y =
++      vert (fun s => m * u s + w s) 2 y := by
++    apply vert_congr
++    intro s k
++    have : s ≠ 0 := ne_zero_of_re_pos (by simp [k])
++    have : s - 1 ≠ 0 := ne_zero_of_re_pos (by simp [k])
++    dsimp only [u, w]
++    rw [e s k, sub_zero, sub_neg_eq_add]; field_simp
++  have i := (thin_poles d b).integrable ⟨le_rfl, le_rfl⟩
++  have j := T.integrable (σ := 2) ⟨le, le_rfl⟩
++  exact q.trans ((vert_add (f := fun s => m * u s) (g := w) (i.const_mul m) j y).trans
++    (congrArg₂ (· + ·) (vert_mul (f := u) m y) (T.shift le y).symm))
+ 
+ theorem hasSum_riesz (z : c 0 = 0) (sum : LSeriesSummable c 2) (le : σ ≤ 2) (T : Thin (fun s => G s / (s * (s + 1))) σ 2)
+     (e : ∀ s : ℂ, s.re = 2 → LSeries c s = m * s / (s - 1) + G s) (h : 1 ≤ X) :
+@@ -16,28 +62,13 @@
+   have d : (1 : ℂ).re < 2 := by simp
+   have pos : 0 < X := by linarith
+   have x : (X : ℂ) ≠ 0 := mod_cast pos.ne'
+-  convert (hasSum_vert (σ := 2) (f := fun s => ((s - 0) * (s - -1))⁻¹) z sum ((thin_poles a b).integrable ⟨le_rfl, le_rfl⟩) (Real.log X)).mul_left (X : ℂ) using 1
+-  · ext n
+-    obtain rfl | p := n.eq_zero_or_pos
+-    · simp [z]
+-    have p : (0 : ℝ) < n := mod_cast p
+-    have v := vert_poles a b (Real.log X - Real.log n)
+-    rw [zero_sub, neg_neg, one_mul] at v
+-    rw [v]
+-    obtain l | l := le_total X n
+-    · rw [max_eq_right (sub_nonpos.2 l), max_eq_right (sub_nonpos.2 (Real.log_le_log pos l))]; simp
+-    · rw [max_eq_left (sub_nonneg.2 l), max_eq_left (sub_nonneg.2 (Real.log_le_log p l)), neg_one_mul, exp_neg, ← ofReal_exp,
+-        Real.exp_sub, Real.exp_log p, Real.exp_log pos]
+-      simp; field_simp
+   have v := vert_poles d b (Real.log X)
+   rw [max_eq_left (Real.log_nonneg h), one_mul, neg_one_mul, exp_neg, ← ofReal_exp, Real.exp_log pos] at v
+-  rw [vert_congr (σ := 2) (g := fun s => m * ((s - 1) * (s - -1))⁻¹ + G s / (s * (s + 1))) fun s k => ?_,
+-    vert_add (f := fun s => m * ((s - 1) * (s - -1))⁻¹) (((thin_poles d b).integrable ⟨le_rfl, le_rfl⟩).const_mul _)
+-      (T.integrable ⟨le, le_rfl⟩), vert_mul, T.shift le]
+-  · linear_combination -m * X / 2 * v + m / 2 * mul_inv_cancel₀ x
+-  have : s ≠ 0 := ne_zero_of_re_pos (by simp [k])
+-  have : s - 1 ≠ 0 := ne_zero_of_re_pos (by simp [k])
+-  rw [e s k, sub_zero, sub_neg_eq_add]; field_simp
++  have H := (hasSum_vert (σ := 2) (f := fun s => ((s - 0) * (s - -1))⁻¹) z sum
++    ((thin_poles a b).integrable ⟨le_rfl, le_rfl⟩) (Real.log X)).mul_left (X : ℂ)
++  rw [riesz_split le T e] at H
++  rw [funext (riesz_term z h), riesz_pole_algebra m _ x v]
++  exact H
+ 
+ theorem norm_exp_sub_le {z : ℂ} {θ : ℝ} (h : z.re ≤ 0) (p : 0 ≤ θ) (l : θ ≤ 1) : ‖1 - exp z‖ ≤ 2 * ‖z‖ ^ θ := by
+   rw [norm_sub_rev]
+--- a/GaussianModel/Foundations/Hecke/AverageLowerBound.lean
++++ b/GaussianModel/Foundations/Hecke/AverageLowerBound.lean
+@@ -53,7 +53,7 @@
+     Integrable.mul_bdd i (by fun_prop) (.of_forall fun t => (𝓕 ψ).norm_le_seminorm ℝ _)
+   have b : ‖∫ t : ℝ in Ioi 0, exp (-σ * t) * (B β * exp (β * t)) * 𝓕 ψ (t - T)‖ ≤ ∫ t, ‖B β‖ * ‖𝓕 ψ t‖ := by
+     have i := (((𝓕 ψ).integrable (μ := volume)).norm.const_mul ‖B β‖).comp_sub_right T
+-    refine (norm_integral_le_of_norm_le i.restrict (ae_restrict_of_forall_mem measurableSet_Ioi fun t (p : 0 < t) => ?_)).trans
++    refine (norm_integral_le_of_norm_le i.restrict (ae_restrict_of_forall_mem (measurableSet_Ioi (a := (0 : ℝ))) fun t (p : 0 < t) => ?_)).trans
+       ((setIntegral_le_integral i (.of_forall fun t => by positivity)).trans (integral_sub_right_eq_self (‖B β‖ * ‖𝓕 ψ ·‖) T).le)
+     rw [mul_left_comm, ← exp_add, norm_mul, norm_mul]; gcongr
+     exact mul_le_of_le_one_right (norm_nonneg _) (by simp [norm_exp, p, l.le])
+@@ -76,7 +76,7 @@
+       rw [eσ]; nlinarith [m.2]
+     grw [← low (t - T) ⟨by linarith [m.1], by linarith [m.2]⟩, ← u, Real.exp_neg]
+     exact le_of_eq (by field_simp)
+-  grw [integral_const_mul, setIntegral_mono_set (s := Ioc T (T + 1)) i (.of_forall fun t => by have := S₀ t; positivity) sub.eventuallyLE, (le_abs_self _).trans le,
++  grw [integral_const_mul, setIntegral_mono_set (s := Ioc T (T + 1)) i (.of_forall fun t => by have := S₀ t; positivity) (Filter.Eventually.of_forall fun _ m => sub m), (le_abs_self _).trans le,
+     Real.exp_add]
+   exact le_of_eq (by ring)
+ 
+--- a/GaussianModel/Foundations/Hecke/Frobenius.lean
++++ b/GaussianModel/Foundations/Hecke/Frobenius.lean
+@@ -20,6 +20,7 @@
+ 
+ theorem frob_iff (hp : p.Prime) [P.IsMaximal] (m : (p : 𝓞 K) ∈ P) (g : Gal(K/F)) :
+     (∀ x, g • x - x ^ p ∈ P) ↔ (P.under (𝓞 F)).absNorm = p ∧ IsArithFrobAt (𝓞 F) g P := by
++  rw [Ideal.absNorm_eq_natCard]
+   refine ⟨fun h => ?_, by rintro ⟨rfl, h⟩; exact h⟩
+   suffices e : Nat.card (𝓞 F ⧸ P.under (𝓞 F)) = p by subst e; exact ⟨rfl, h⟩
+   have e : ∀ x : 𝓞 F ⧸ P.under (𝓞 F), x = x ^ p := Ideal.Quotient.mk_surjective.forall.2 fun x => by
+--- a/GaussianModel/Foundations/CategoriesAndStructures/CategoryOfStructure/SymmetricFamilies.lean
++++ b/GaussianModel/Foundations/CategoriesAndStructures/CategoryOfStructure/SymmetricFamilies.lean
+@@ -51,7 +51,7 @@
+   coe X := {x | ∀ T, x T ∈ X.fib T}
+   coe_injective := fun ⟨_, _⟩ ⟨_, _⟩ h => by congr; exact funext fun T => (fib_le h.le T).antisymm (fib_le h.ge T)
+ 
+-instance : PartialOrder (Fam L s) := .ofSetLike (Fam L s) (Vec L s)
++instance : PartialOrder (Fam L s) := .ofSetLike (Fam L s)
+ 
+ instance : AddSubgroupClass (Fam L s) (Vec L s) where
+   add_mem {X} _ _ h k T := add_mem (s := X.fib T) (h T) (k T)

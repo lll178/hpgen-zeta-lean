@@ -1,0 +1,13 @@
+{
+ "time": "2026-12-31 11:57:45 +0800",
+ "version": "Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+ "pin": "9924a353b78b2920c20fdf585ae0e302d6206451",
+ "upstream": 586,
+ "upstream_total": 586,
+ "project": 61,
+ "project_total": 61,
+ "active": [],
+ "errors": [],
+ "available": 0,
+ "assembled": true
+}

@@ -1,0 +1,367 @@
+{
+  "base_commit": "9924a353b78b2920c20fdf585ae0e302d6206451",
+  "changes": {
+    "GaussianModel/Foundations/LinearAlgebra/Basic.lean": {
+      "original": "142f9168b9eec5e31011e1f05f830d6cd19f8fd343011f6eaf4b3e1b175c5ff3",
+      "effective": "c2d292e99ccba0892dc689bdba28c0d395a164d23e1d4438e22d116694c1ad0a",
+      "object": "2c28346a6da96e8f99288c56098e3baeee93f58145936655df1d689a59a89e7c"
+    },
+    "GaussianModel/Foundations/Classes/GeneratedClasses.lean": {
+      "original": "9f2e0c34a9ba7f289b81c9390b6d5479e610b69144214da5b05618b5b17e1547",
+      "effective": "3878c9697be74daf4fdeefa5b93ca103223203f85a64eea08aed4d8dd33dfd49",
+      "object": "42baead16dea50ac2838a042e8d56fe54d1cf6e7382986be7ec963803fc4861c"
+    },
+    "GaussianModel/Foundations/Sites/Supports.lean": {
+      "original": "85f6b0c5511942b8aaff4564f11d2e3f400c56248fc2b91e3774ffa3799356d6",
+      "effective": "31a32e1d9f5d287acfed8c927510ebeda0b17bc00dcd910d3b9026e76a3587ac",
+      "object": "22477e82bb7e363dae8bd3e011384e723f0b03bedad6eccb07da47c53c70b684"
+    },
+    "GaussianModel/Foundations/Classes/PartialEmbeddings.lean": {
+      "original": "f7838b8eac5db2f858d4d00cd005533e406b9413dd3d0baa7f7ce9e9bdfce58d",
+      "effective": "85be7978cd86c4fe493b8e0b3eadf9e66e8e1ad710f403de877963132365f33c",
+      "object": "00f1eee5c45cd3fc9c7f87e2e2ff51105d44047b291cf2a764ceed824434df4e"
+    },
+    "GaussianModel/Foundations/Curve/GenericPoint.lean": {
+      "original": "af73f97e8881af09eadec1ed04efaa94be05edafd9ca4bc9ca7ff6f9134fd599",
+      "effective": "e1c4b2b3047dc809c79ecd657309c21b7df229dd4b136c156cb7e60ff83dafa5",
+      "object": "662badff6a3d0836112943368ac4cbedb23ba5ad63ff0766f617f515e86aae05"
+    },
+    "GaussianModel/Foundations/Places/Length.lean": {
+      "original": "088ca521f8b5aa38840015caaea895f627b9c7db6c519150194196ec6b7a8f29",
+      "effective": "306fcf866850b567f21310a602dc3eda2cd2e3f7f582b39391d4521f608c1aca",
+      "object": "d357a09454bb9687e3ad04f4a29b6cc453f84f744367899e0cb888f20b2ed466"
+    },
+    "GaussianModel/Foundations/Curve/GenericPointExistence.lean": {
+      "original": "d2afdee40785fdf6abece8d606467d75aafedaf3257f64cc70322c8d29efabef",
+      "effective": "ce14d97c493076acf5fdb2c4fe4f3a8abc0d82bce698359057c62b1d045055e8",
+      "object": "de2955ed8aa64760e87525f01e792101a9ce7eea32172c0465f478da767c892b"
+    },
+    "GaussianModel/Foundations/Graphs/Excess.lean": {
+      "original": "18c7b46bc8a4b9a38660898311eabc41e7f41e526abac2216eae5508abaa55ca",
+      "effective": "7a0b98ac5f96b63f31d95bb38d12e2f6ebb01c3a6b85108c4608fb8d369e0f0d",
+      "object": "66135035bce7b569fbbbdb099b27d87e8650bf8d8b1e857f29cd6bede2f4c998"
+    },
+    "GaussianModel/Foundations/Graphs/Boxes/LimitFormula.lean": {
+      "original": "247986ba0d9b929ff51700cdc3a19eb049e548cfe1551d8a8f09244a17e9c308",
+      "effective": "f144b64166359a7f0d0c619d8f6590b6750d4caf5baec9eed1d7731876feebf3",
+      "object": "35fae527027c1f9673938d87837282923de1dada328d97f706c9408723761068"
+    },
+    "GaussianModel/Foundations/Orbits/Integrals.lean": {
+      "original": "e6b59c7f92a52b3356f3bb1b9545128e0fc4ff1372d0bf1afbf4fdad3c564cfe",
+      "effective": "402f67d9de3ab4232cc601e89079512c702a42b0e1f6db03ff5de6cce8ecf156",
+      "object": "0d4403671723049e359cfe1ab7cfe628efa3209056181eaa7134bac57aee159c"
+    },
+    "GaussianModel/Foundations/Orbits/ExactReturn.lean": {
+      "original": "4baf650a9c61e5d2d760a434cff525250c307ffcc1a2d9ee72bbba0dff1f1494",
+      "effective": "4f82019087d0a738ea1afca22cc9a171cd7f4acff83be67eb1465a3b859e2793",
+      "object": "97a58c3b43620358229a5ae709f0c1fce1a72cc0af07b8fffc9da9a41ee14bf0"
+    },
+    "GaussianModel/Foundations/Orbits/Converse.lean": {
+      "original": "dbe03311e53dbbcb26ebdbfeda6d7e4e20a51df81fb57a15967d00f08388608e",
+      "effective": "8d40b7b87047634d866ba95aceb682108204bc057089bbaa3cfd726753239dbb",
+      "object": "1766bd6be71956afe607e6adf752eb07796dd8f7640ec4dad4e91e4db408a014"
+    },
+    "GaussianModel/Foundations/CodesAndCurves/RichnessConsequences.lean": {
+      "original": "4dd1aed0d232dbce2ebd293380653bdd78ec7e3488654e7f460a611170226d6c",
+      "effective": "1181ce47a79a91bbb5923bffe385e5cc9c7ed4c1145095addb272e4cbbe132fc",
+      "object": "a865ce2ccbf043bcee3c9ffb3f5c3792261a12cfe906a9dd86a2eb6adea4f0e2"
+    },
+    "GaussianModel/Foundations/Flag/MonotoneFunctions.lean": {
+      "original": "32493f927f65e5f7b4a88ac2e241fc13900c4e228af5b444a68cd55f85e52757",
+      "effective": "ed16d7c2a94f3c12494e3f0ea70cc65dd02a829d740dcd674009a858e23e0025",
+      "object": "631598de1d376ade8cd25ed7ab4cc28bc060c21c4abde1590960bd6e290d6615"
+    },
+    "GaussianModel/Foundations/Places/Ideal/IdealsToPlaces.lean": {
+      "original": "725288aaea1f2f31ab1980d9b513016fa382b3c265f9f162e366df43dd8ec240",
+      "effective": "b74dab57fbfa424be45bca19efbf2fc0694d3ecd837d0a33116e36630f386a83",
+      "object": "a06d3ee09218f330300af38488123709e45289553d38a53d91c74d310454a55a"
+    },
+    "GaussianModel/Foundations/Places/Ideal/LatticeOrder.lean": {
+      "original": "1c63f46f5599a0e1213a6b88a243200eafb3230103651d0850c9fe56e2e6f7db",
+      "effective": "931f631c0cd0258967eba6288c6dae7115afce2e2dae09a1736dc7047c80a1bd",
+      "object": "e7641b59176b852fb5f9249da1458401542a49177ff406d47669025a0b2873ca"
+    },
+    "GaussianModel/Foundations/Places/Ideal/IndependentLatticeOrders.lean": {
+      "original": "78ea4df367a85d5956275ada8b5243c874d2696953d21ca22f98d9611b238c1a",
+      "effective": "42fb0f372049a1daf1777477f19f0fd3919cfee863ced478c579f9ebe194e1d8",
+      "object": "d6f53050b0a0432d01b80dce264b6ea8b0b3b1b5b178514ef328eddfca8dbe58"
+    },
+    "GaussianModel/Foundations/Places/Orders/SmithSheafOrder.lean": {
+      "original": "6e0a4d1e946c6b8fd35dd5eb285b1c0b7b9de2e063ff6e831d6ae2bb6015d0c5",
+      "effective": "cafef81f5e688e7b2de8e9a0a41d1a26441ce40b807e3249c2fce92a4875cdb6",
+      "object": "e954de13fee86e5e83487584811717cc993c17c58098cb6b33c5885307f89789"
+    },
+    "GaussianModel/Foundations/Places/QuotientProducts.lean": {
+      "original": "9b5b74009b04b2bf4f43cf7062e5882ef762f3ccd90c7665b055017040a10406",
+      "effective": "90027f94ecd54152e8ad9656100ba66c7d3d8b48ea0525f682ab26cc33cbd846",
+      "object": "009d0d6d5ff45fbe6283890b1054514865b6bfb5908f5782599264dcb9539749"
+    },
+    "GaussianModel/Foundations/Places/Orders/Formula.lean": {
+      "original": "8de5404484c0a1e15ded7c3a2842a09f1479324db41ec608b729a0b3515f621e",
+      "effective": "56af638bbf36200b3f80f48a850f6825e8e314818842bcae8212534a587c21be",
+      "object": "99e6413d1b93baf2cc619a6396b653737b5da189111ebb017e09895fa9e103e2"
+    },
+    "GaussianModel/Foundations/PlanarCrossing/PlaneNetworks.lean": {
+      "original": "632762383d8e5ba198852cb0edbf0cf3358c04b981e94bdf8b61a0280fa1b29b",
+      "effective": "ec9f02723488ca15355b134f5c2a0bc766aabba58199630f1aa29ea62a959b37",
+      "object": "3feab8c8c67c6e94ed6794d9812f1482ed796f15f6607b215eedb0af3c4e0bea"
+    },
+    "GaussianModel/Foundations/PlanarCrossing/Trees/Moves.lean": {
+      "original": "ecfd28d8865ef27ce378a820694d037117151f4d792bba933b2d847a6f065e1c",
+      "effective": "167e597000f2e17751de45d1b7a298763d542c83021718edc68b5214f187cc7c",
+      "object": "199685be54700730d0d0ba7754df291fd7bf86bc219bbb3ecd59712d34e9b7a8"
+    },
+    "GaussianModel/Foundations/PlanarCrossing/PlanarityCertificate/SimpleGraphs.lean": {
+      "original": "e141e42584e8af656995c1497225c66b3aa1ee10f48aab9e0ba7ae23b90b6829",
+      "effective": "50560b46353fff0f2c52d945e0d15f0ab1c0f5f1e5634c50577ace195a974944",
+      "object": "ffe04223ed687219194a3a7136a434a7c5ddb8caf71a2a96f738ec2ee033d3f2"
+    },
+    "GaussianModel/Foundations/PlanarCrossing/Cut/Main.lean": {
+      "original": "e4317ba30d79b128d6d078027747b050c831400e56b4ffd37ee7327a662eec1a",
+      "effective": "2130d872c6c2dc4b16d81ecbf08fd8b4600f8ce61ce05bdb63614084fb7e259d",
+      "object": "8834b7a60967bde19f3ee6227d7200f76c9dcafc0ffa7e5955210a1172ef03e5"
+    },
+    "GaussianModel/Foundations/CostComplexityMeasures/ApproximateSpans/TensorProduct.lean": {
+      "original": "9fb6c6c15955b13d7f28bb87a43a67fff4581df2bd662e02f758eb60d5417aea",
+      "effective": "8a755f54c19559adee15b316dbdf35ca7fadff32f86ea70ece917af5aefb2f8e",
+      "object": "796a093b4bc271445e7cd9981cb296b16394054d842f6986b6eaf2b515a711fd"
+    },
+    "GaussianModel/Foundations/CostComplexityMeasures/ComplexityCalculus/Expansion.lean": {
+      "original": "f738ac94755e91527d23e4ca787ff38c7e360889ba6cbb9cef11e6e74199bb2c",
+      "effective": "daf84520786e9a665cca703a25b431855529e11e204a784616e311cbe2312704",
+      "object": "b27657ca039cedef8e9b22f708e34c1ab1cdea4807e88c39391f44eab25a2d64"
+    },
+    "GaussianModel/Foundations/CostComplexityMeasures/AuxiliaryRegisters/FunnelsWithGap.lean": {
+      "original": "059a41742b567a60fe5628df6eac1b079e6ecca77a0bf7b0266d5ad215b5ed08",
+      "effective": "2c199b4e9d03019a46424d007902ada1fafa7b2f5a062a2ab84b2ec67878b700",
+      "object": "b5310622ded0209f208a5fabae2c5854f422ddaa2232f76bf881fe70c8ac88d9"
+    },
+    "GaussianModel/Foundations/CostComplexityMeasures/AuxiliaryRegisters/Main.lean": {
+      "original": "ce07d6d3a8d7baf843e887b602c3726d96b671575d3a3ca7e822e48eee4e6f89",
+      "effective": "294a6421232af26d712c38cf1a0026eb314fbd81427b604c717d2e5fa1a07d55",
+      "object": "dc65a685399e90288bdbee10c14ec4e0449f0064785c9f53011d1fa52eedaa84"
+    },
+    "GaussianModel/Foundations/Cube/Volumes/Basic.lean": {
+      "original": "06afa88cfb69889bb8aa600b285cb6734256ec004b062a14ea5ba33a68b0f93b",
+      "effective": "68ff663d6942fa9b824343c7c2d3b6634aeaea4e6fedaaa2ad785ed53dfab816",
+      "object": "6737769d1d1b4068b2b0e9dc9e0a51569db02ba0e3917c11931e1aad00755319"
+    },
+    "GaussianModel/Foundations/Cube/Volumes/Rank.lean": {
+      "original": "4587bf888b6b1e8bdf6e951b6d594736594ecc50583c8a038445b739e28a1186",
+      "effective": "490193f63bcecdfb7b6e2cbf4e88cd138f154669889e700eb682149c51d73706",
+      "object": "15e8816c7a53bfbc09be42297b965e3c65c963a6252855cf86fb1c6556d2a8b9"
+    },
+    "GaussianModel/Foundations/Cube/Volumes/ConvexDuality.lean": {
+      "original": "055ed1e7181f49db489a6f1c66eaf99941f4577b69e9fd2af5a5596c1efe6f3b",
+      "effective": "c9ad1aa7c244db1364f811879e5cb49ced3cc6c4d817b0ca5d8701f56884952e",
+      "object": "16d0dde93971e08c0fb44986a0cf6fea0050c80a716c2b46b78651d070b47ce2"
+    },
+    "GaussianModel/Foundations/Cube/RankSpaces/Basic.lean": {
+      "original": "19ba2667766e7a91c6442cb25a8c8a0d1e4ed83eb0a97ab36df0b54ad0c021b4",
+      "effective": "f393e64c364737cedf627dc0c2936e25dd2039c348952212264a6554139b7d8b",
+      "object": "6411354ab4c746d06b23c1ee022d4823b5e20dfdfe4ef1f691105a413475dd7f"
+    },
+    "GaussianModel/Foundations/Cube/RankSpaces/DefinableLattices.lean": {
+      "original": "4627529871c1e0b4899271389f6b81c6701172af6946ca559b2e1617191e3988",
+      "effective": "2af711d9e2864c7aaaf2ae5a5a6822ae142d29a3e6b56cb0ad7621ff9181fcde",
+      "object": "c47a5d7210a5d671c8a79794c8d91b667c9cfab0a77f574cedf486e735469073"
+    },
+    "GaussianModel/Foundations/Cube/RankSpaces/RankLattices.lean": {
+      "original": "1c0f5cb5dc5c75065ffd3b8ee3728f812823f5831c27315b89d4de4d0adcacf2",
+      "effective": "6220014cfc11330a5ec127d28fe5e89b65a933c99df62847a5e222a7cc40c538",
+      "object": "191d4c0245e24af9615a0026d4b981482cd51f85357f2a7ec0d53881e2708f28"
+    },
+    "GaussianModel/Foundations/Cube/Centre/LocalModules.lean": {
+      "original": "a6e830920181c7e816f3150523316e3a95a921c3e885dd6c42ab8bc5f9108595",
+      "effective": "8c71ae44c3e3e6afdfdf4fbd900bd2135399397b83d2bfd29623079f6b1a4715",
+      "object": "cc57186b4d80308098163274b49dfadf2801e01dcc13281991b83acc63d0c2fc"
+    },
+    "GaussianModel/Foundations/Cube/Centre/LatticeBuilding.lean": {
+      "original": "1156188e6ad3648202f6525c41c2645770bb9a327c08f92d94c30397181f1ac9",
+      "effective": "4242a757423c2fd695398dc08c00607e3f60e21733c3fc6a75ee8673058cbe61",
+      "object": "c9c5b2341e5bb2ed54bb03ccf9eb879047a36a463f14cda8635b927cfc175c72"
+    },
+    "GaussianModel/Foundations/Cube/Centre/ConstantLengths.lean": {
+      "original": "be36ba979bccf9a5a9a7eea26233f02fbeef29c99eb5db6ee79b498be1fb99c2",
+      "effective": "15f68ba55254e629d458e818e8071f9c9d8804ee8407e8afe31b0c863c65b7e6",
+      "object": "f93c88811b6f85eafd5a033f4262ceabf1a135ed3fc6863116d1a70f5d753597"
+    },
+    "GaussianModel/Foundations/Cube/InfinitelyManySites/DegreeLimits.lean": {
+      "original": "f9b7e84f0b871c09847537dd9ae8c3a49fb08d13f230bfd3dc15118a23bea79d",
+      "effective": "733b5bf2dfe6cf2c5e6015f316a9b72ba3f46ace14a33bf2bd4c45f88b61f617",
+      "object": "af0e0cd7d64d096ce5cd864bd49ae2f0fa101dacc4fe7c1393fe98798f4dfbcc"
+    },
+    "GaussianModel/Foundations/Cube/InfinitelyManySites/AdmissibleCoefficients.lean": {
+      "original": "1689b6a2a44733a3bcc621a8637fc8cc4ca44fda81b785b9b864c71f45f4947d",
+      "effective": "30ad81c0f3d47ea20ba931ea3e90d66107acee5d2c17de41295ff2673566c3a2",
+      "object": "5dd448560f4f73748735fe91b1f4f2bea3d5d1e220280bf176df436961d2747a"
+    },
+    "GaussianModel/Foundations/Cube/InfinitelyManySites/FiniteStage.lean": {
+      "original": "d900047b1757651533800765a635c9dc7f410c24565bd76a9a65e48b38221e66",
+      "effective": "6abf09836cb9e1273e19b46a4cea7ec393697537e9bedd6ed082826192c4f4bf",
+      "object": "cb3dda26f8fb58d376002d94cbd4cf0193c801451667282982b4eb3f69e2775d"
+    },
+    "GaussianModel/Foundations/ChargedBits/OptimalDegree.lean": {
+      "original": "6f557878707fcdb27b05cc4093db265e256e27afaca2395ea319899d24193331",
+      "effective": "8ca936a5f7464d464a34cacad52a780ce9779d608a73a1014a0b7845dee3f032",
+      "object": "b7041710bea0514ed5b6bae933c5e45607d6a6e30daab2fe0f3fb8a3c9a44515"
+    },
+    "GaussianModel/Foundations/ChargedBits/Charge.lean": {
+      "original": "d6c77a49640aa73df198ea1b0f026d02cd7d6e8589af10c85636cf96475064ec",
+      "effective": "f3e782b099014eb12b2e6bd5601c67aa9a3f556d06230c5f7527241d1428eef1",
+      "object": "947545788b6c324edca488d895c7009c61b9cb244ac0f481dbf3800fd76e4252"
+    },
+    "GaussianModel/Foundations/Ideles/Volume.lean": {
+      "original": "fdb766e5669782e28cd4d7289f3fdc6d0812c6c4e110f5365cc5979f31f93b65",
+      "effective": "cfb86fa809220defd9017f83b6afe20149216a60206efbb7df7e08c977555739",
+      "object": "09c3f54cdd20ec2cac67f81b81ce5bbd5fe54ad7746d402928b6ec7648e6da11"
+    },
+    "GaussianModel/Foundations/Ideles/TestFunctions.lean": {
+      "original": "a48d7f6e5f3bdf893fd9811f4c82656ca614cbe008a41aba776cb1245b53bd4c",
+      "effective": "2861a65588359ad1ea201caef88de5c7f42e72497e7d79de4060e45277624312",
+      "object": "3f2d3424ffb855d99dec59887a70a29179fd6a85f48dda5eb869b481aed8ed26"
+    },
+    "GaussianModel/Foundations/Flow/Constructions.lean": {
+      "original": "d74bc759c5a1b8c10b2b9bc192d460ff98d911111d722051f4e1baac41988231",
+      "effective": "5e72a5e578f715edb63ad45d73480f1b5ec5011b766c59e672cd3510695bf4c8",
+      "object": "5df176cf4108b74babf45f7b84e3ec58512ee6b892dff4408c70969562fbad73"
+    },
+    "GaussianModel/Foundations/Ideles/UniformDistributionOfSites.lean": {
+      "original": "5707617b851804748f17c3859dba561e0b1e41f0a1f9fb91036a6df10e3b14f1",
+      "effective": "4f5ccc1367bf289f920304a2892041ce2bcca19668abe18ce976ea27d8c6db96",
+      "object": "ec452b5e146e62b97308893ad9a82be3c648d49522ea895afe67dc754506d6ca"
+    },
+    "GaussianModel/Foundations/Theta/CountLimit.lean": {
+      "original": "16582dc840c4e6618fab666f15719106923fdf43321efc795801da8e07f434d4",
+      "effective": "e765d13bcf16e4435d46ae35cfbf60f1d6b387fdfa139b15cae8106d6ac91643",
+      "object": "4f886fb1c3e2c6b912937306b8a8c8ca30fc93147c7754ea6d66622c52392b71"
+    },
+    "GaussianModel/Foundations/Theta/ThetaCode.lean": {
+      "original": "ad8e2b7b13d8c2d967930c8d9745775100365df3fb2270c3d350f35a3decf83c",
+      "effective": "4c2bb0c13e4597de9e4d7ea47ea77189cb6edf2b5bc1a92ab2708b478b7cb77d",
+      "object": "2132d56ace7a25b2089676a0a7b9c6b829b9e9be644e9ca73004cbea54cbe05c"
+    },
+    "GaussianModel/Foundations/Theta/MarkedLine/Admissible.lean": {
+      "original": "1fee45cfe30b799cde88ef1bff9a43e062a16647726b838361818d4b522f3e27",
+      "effective": "acb8c7f2d992fd27a8fb283f7f70a75bd4805c0b3015eee695c19b54d205bc74",
+      "object": "96128e8a42f11def085b4ebb2867ad9f60f0874715f819262637e0208ce5bfaa"
+    },
+    "GaussianModel/Foundations/Hecke/Measures.lean": {
+      "original": "4e2df06fbc6db95cf82bf67623281e768e5b0e84ccf05c22f0c7faf23ac7f600",
+      "effective": "e2d381a072a50674a07316e2f6e149763cc62cef797e3310749a5acf72ab798d",
+      "object": "0c50628901534ebecfb4295e88678da541655cdd540beb048c4f72b094956465"
+    },
+    "GaussianModel/Foundations/Hecke/LFunctions/IdealLatticePoisson.lean": {
+      "original": "3de27ef83ced10d5ececc5ee8f7b6deda9793a23a9f8ce8a36d63a7b429eb737",
+      "effective": "614aee9371765cc01193d458416985b81e7accd6fd6f86d2d3ad280c2766aa39",
+      "object": "27c33f44c0581713067885f1aa96e328672d2fb539f1279ba9a05bd30f6edde6"
+    },
+    "GaussianModel/Foundations/Hecke/LFunctions/Theta.lean": {
+      "original": "fc6cd235d03040c6ba6e0cc4d8e12195f342c91b386a74e02b92c1a3889ff633",
+      "effective": "20e3cfea259552cf29d771d54770460b7c5fe3ffcb24a1bd4dbed4c42145a529",
+      "object": "ca0e4f25d365958f5c0747d2643e2b7086b3fbcf941347ec69de1311bd14988c"
+    },
+    "GaussianModel/Foundations/Hecke/LFunctions/GammaKernel.lean": {
+      "original": "2a5e35bdb9c562183151e364ec808af50c5ccf3fb3877345baf48cb89717b10b",
+      "effective": "759e67a23f1e51a1e86a73e60c12f57491a39e569dc21e186fbec266b9db9d1d",
+      "object": "199023506251ba2325c1cf7f754e181b286d3088c83a9d09d1611acd627669b6"
+    },
+    "GaussianModel/Foundations/Hecke/LFunctions/Unfolding.lean": {
+      "original": "b7cd4e6e52ea60576d36ad2dc5ca33eaf15a60dd208bcb0deb92cd37f2678ea3",
+      "effective": "1307ca3a2d13c69a03bc012148abb3adc24d1328061fe799aef40b40beebe770",
+      "object": "81ec9415a66912cfb2bf941de077040bdab4211dbef0f790e3e37d8b6269c7c4"
+    },
+    "GaussianModel/Foundations/Hecke/LFunctions/Continuation.lean": {
+      "original": "4e3ed0de73d4beee2ff56af8b6d2e004b9800cd453ba2bdd5bc6202297780ed2",
+      "effective": "f1173fd29b58b355b78cf6322819bd7730b5bb8acfb3d562031b0cbab0813c22",
+      "object": "07380c3fcd973a1217189968f48969f0a9d05b9ce1ab0226ef5edbc646057824"
+    },
+    "GaussianModel/Foundations/Hecke/Equidistribution.lean": {
+      "original": "8ab9d8e1ba401b242d71dd78a4fc5db87ac17072aadefabe5d1b4327a8e71abd",
+      "effective": "7040a42e2a3ec7b8112030eb1f24abb659f2fc077de1c9c7bb4dbeb6afcc2ab6",
+      "object": "b62601b9f4e6a319db6d68bd5dff29fde4ed6f459dc0d53555b5a0b31cb72e03"
+    },
+    "GaussianModel/Foundations/Fibres/SortedChains.lean": {
+      "original": "fd35b3daf311d5e1f1b5f2e037a97312be26ed16291f70ce13f16688c99e11f0",
+      "effective": "86cf428d368c1b30c0b21b876400ba2ea78cc7cd85a5a69ee21952546174044e",
+      "object": "8fa65c608da51aa2f34f2eb0b8fd3ac36b83cec911062dad72f57e250aca7692"
+    },
+    "GaussianModel/Foundations/Graphs/OrderRatios.lean": {
+      "original": "4bc5eb74c6907e7ab4a000f2fe139506a52577a02016f90dd043f7891baa676d",
+      "effective": "988e02f85e2b371a34b8b978898df46c0e10117067d3ffc3c0159addd5f5817f",
+      "object": "4f3d36f10872ceadd9fd9e5a5fbef1f5e4a5f8ca45f4175f8fc5a5c70fb1c815"
+    },
+    "GaussianModel/Foundations/Graphs/Normalisation.lean": {
+      "original": "4a07b547ac66193d56326f69bd2334e08e5ad97e4739eb61a337fc28c23cd318",
+      "effective": "74d8bcc0427cf8f729cf89b10ba8f1adb91807cdfcecc5d2fcc411d2abd4af60",
+      "object": "e9820f6ed7147dee313eb80359686dcbce71b55f236192200b06f71f211b6e4d"
+    },
+    "GaussianModel/Foundations/Graphs/TranslationDegree.lean": {
+      "original": "60e62c304284b30e036496b1f52e23f4b3ba8fed2e84c7f2b7ff7c02d00f27b2",
+      "effective": "ad629fdd583c501fedf3959e25f4f6c636333dbe276a47942bd698db59945655",
+      "object": "93f8f56680bab5a309113d0b6c9f9aaae6c64cef3a9c228f9c67382cf2b9ae55"
+    },
+    "GaussianModel/Foundations/Graphs/Heights/OrderStatistics.lean": {
+      "original": "a92d1f67d23b2672f7019f7f21517f6d31ac2d8cc798aa52442ac682752e968c",
+      "effective": "b71ae84af3807caaac3a08ea1199d53e05c16246bd6e7e33ce1d7d6a226799a6",
+      "object": "b0ec9b2159546c385c72e47bcb3999441f2e2c219bc953717ae1950d510ed765"
+    },
+    "GaussianModel/Foundations/Graphs/Boxes/LevelLimits.lean": {
+      "original": "404bec03d710da6671bb7a1bfb494828b9aa18a152566e135bab4ee9d6cade4f",
+      "effective": "8af6503f9911c41029990d0bd94eaf86715174af400364afecdea22e3c9d8cfc",
+      "object": "427f5e4adb620345ba08293efa5cf74aec64eaa9c23d813cb1d4b4209746fc8c"
+    },
+    "GaussianModel/Foundations/Graphs/Boxes/Main.lean": {
+      "original": "7477d598f64fd40a893ce0e6959b4c5a0115fed9c7f2ac5238c710f05478b033",
+      "effective": "a2fd580ac04425398de3ff33db7916d75572d932b45a8e9c24fe8eb70d1d6c69",
+      "object": "0df3f5054ce5e423d9b068d07833b2c3540e17b53e7a418ec58e618a5db14df5"
+    },
+    "GaussianModel/Foundations/ArtinReciprocity/FrobeniusArtinMap.lean": {
+      "original": "4158bdeeed97d2639ba049e51adb8c563d724f078c8fe0dcc7310bf0584b5f86",
+      "effective": "3f3f719cf9683b5746a6ed523863eb87c3aaa9806f9927072c4e0edf9c0fae84",
+      "object": "8569e54d1e6ed032bc90d932c7492981d25fccf6940350f9f2407f9134f3881e"
+    },
+    "GaussianModel/Foundations/ArtinReciprocity/ProductOfPrimes.lean": {
+      "original": "7949d9858a67ff22519b79548d288a50a46a97d748a7c04ecd4fd9ff07fe07c3",
+      "effective": "7c45a09bab974cbf6bdbee2630cfba8bfab5bdb6e0adfc82eb7d76d59a595a3d",
+      "object": "f620d56e97530cd0575aadd96671741d51c0037fd3a1f8185ac650bc47398051"
+    },
+    "GaussianModel/Foundations/ArtinReciprocity/LatticeHerbrandQuotient.lean": {
+      "original": "3eee0617ce05864a5952b17e8dc950624549de760c560823c44bc341716aba63",
+      "effective": "db2b42741023dcc7d82066a61cbbe5efb95572181ea285fbb50b30f80aba8009",
+      "object": "14b241d8f558e89e9b432ac644152d8567288298288929c02080fa02a26089e2"
+    },
+    "GaussianModel/Foundations/ArtinReciprocity/Main.lean": {
+      "original": "f732a4052f80601ad74abafccd1dcffff1b0626329c58fd08c4ddb59019945d4",
+      "effective": "81c7f46ef92468c9b98621027c4fa9176aa1ecdf9866cb3a4c0cad356af45f6f",
+      "object": "cdbfdf3fcc1c1f7f2cb054663f4475cae75d7a4ed8af1e80f27b5da30a2c1d79"
+    },
+    "GaussianModel/Foundations/Hecke/LFunctions/VerticalIntegrals.lean": {
+      "original": "9923c497da523bbd6269ab03eddceb7233c6448b8f8762c34b90b531a9048785",
+      "effective": "de1b64325d8d200ecc2fc642936ffdb2da475b12965e59eaae9b0c4c971ca98f",
+      "object": "646c8046072f1f304bf80a6548acc61842d0551dc6efebf8797f89178cd4711f"
+    },
+    "GaussianModel/Foundations/Hecke/LFunctions/Perron.lean": {
+      "original": "f72a46cc0280d5d2feb5d9716f57cf706f7d26c7c4f4f4c64af6eef06fcf57bb",
+      "effective": "93e254c3fa137bf778c289f90232fa7e454a79051b03d89c55447d6baf0c52ff",
+      "object": "9f3d3f4a230c3653e9b14c836ab68f75cf4111b73bd93bb6b3e95be631f4929c"
+    },
+    "GaussianModel/Foundations/Hecke/AverageLowerBound.lean": {
+      "original": "625db7ee6b9ec303c7d12005b341db181a87f62666ffb8758deddfadc00e7c18",
+      "effective": "6c00c9248ccb600c13bea55f049564a6916abf46f5bd5210970aca8a1b2215e4",
+      "object": "96b1b230b950ffc4863e5d98c1bd211ff59374c56948ee3cbc25aaa6b28fe76e"
+    },
+    "GaussianModel/Foundations/Hecke/Frobenius.lean": {
+      "original": "0d3b5fedc8a8e140a02bb69f9386989d08fc822e99abd0a943b3ff7ea5e4aa3c",
+      "effective": "fa943b396a28b5c116f6cf1abfdafa39ab234f7ec3ae8a3438a5a1408a2f0fd5",
+      "object": "9716d5ec699bbb62ed77bb2f82c441df1406608a769e97c29245b2fa54b8af2f"
+    },
+    "GaussianModel/Foundations/CategoriesAndStructures/CategoryOfStructure/SymmetricFamilies.lean": {
+      "original": "04f3ab408583c71f69a106a830c9c1bd0f63c02b3049c654cf699dce603208c3",
+      "effective": "c3b7e783319d1267adaf70979b1119297ae6235d6c07d5dd310eec762ff8a357",
+      "object": "3492e01e45e2e463d12b940385530865f80e2920bb8033370d1ebc8f62c85b79"
+    }
+  },
+  "verified_objects": 586,
+  "patch_sha256": "03ea53eb04a8d949dfc0ae824eea4093534cb62da11e5f9b17ad206daf29101f"
+}

@@ -1,0 +1,6 @@
+GaussianFoundations.Cube.CubeVolumes.minimax.{u_1, u_2} {E : Type u_1} [AddCommGroup E] [Module ℝ E]
+  [TopologicalSpace E] {V : Set E} (hV : IsCompact V) (hc : Convex ℝ V) (hne : V.Nonempty) {I : Type u_2}
+  (f : I → E → ℝ) (hf : ∀ (i : I), Continuous (f i))
+  (ha : ∀ (i : I) (x y : E) (t : ℝ), f i ((1 - t) • x + t • y) = (1 - t) * f i x + t * f i y)
+  (hadd : ∀ (i j : I), ∃ k, ∀ x ∈ V, f k x = f i x + f j x) (h : ∀ (i : I), ∃ x ∈ V, 0 ≤ f i x) :
+  ∃ x ∈ V, ∀ (i : I), 0 ≤ f i x

@@ -1,0 +1,4 @@
+'HPIndependent.sourceF_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HPIndependent.sourceM_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HPIndependent.sourceL_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HPIndependent.sourceModel' depends on axioms: [propext, Classical.choice, Quot.sound]

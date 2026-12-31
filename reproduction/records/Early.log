@@ -1,0 +1,3 @@
+'HPIndependent.sourceFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HPIndependent.viaDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HPIndependent.early' depends on axioms: [propext, Classical.choice, Quot.sound]

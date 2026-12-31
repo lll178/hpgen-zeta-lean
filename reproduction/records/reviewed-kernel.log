@@ -1,0 +1,8 @@
+Alternate proof GaussianFoundations.Places.words.eq_def in GaussianModel.Foundations.Graphs.Heights.Words, replaying both
+Root GlnAssembly, 647 modules, 28618 declarations, 26 unsafe/partial auxiliary entries skipped by Lean replay
+Isolated replay OK: GaussianFoundations.Statement.IdelicRiemannHypothesis._proof_1 matches HPReview.Normality
+Isolated replay OK: GaussianFoundations.Orbits.exists_pow matches HPReview.PositivePower
+Accepted alternate proof of GaussianFoundations.Places.words.eq_def
+Kernel replay accepted HPGen.Gln.assembled
+Dependency walk: 117028 declarations, axioms [Quot.sound, Classical.choice, propext], no direct RH theorem
+Uses upstream WeilBound proposition: true

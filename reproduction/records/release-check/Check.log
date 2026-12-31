@@ -1,0 +1,13 @@
+HPGen.Gln.assembled : HPGen.Conclusion
+'HPGen.Gln.assembled' depends on axioms: [propext, Classical.choice, Quot.sound]
+HPIndependent.sourceModel :
+  ∃ (f : Fact (HPGen.liftL HPIndependent.sourceL).PosSemidef),
+    HPGen.Counted.Realization (HPGen.vec HPIndependent.sourceL) ∧
+      HPGen.Counted.ExactInverse (HPGen.vec HPIndependent.sourceL) ∧
+        HPGen.Counted.FullSpectrum (HPGen.vec HPIndependent.sourceL)
+'HPIndependent.sourceModel' depends on axioms: [propext, Classical.choice, Quot.sound]
+HPIndependent.projection : RiemannHypothesis
+'HPIndependent.projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+HPRelease.integerSource :
+  ∃ (f : Fact (HPGen.liftL HPIndependent.sourceL).PosSemidef), HPRelease.OneInverse (HPGen.vec HPIndependent.sourceL)
+'HPRelease.integerSource' depends on axioms: [propext, Classical.choice, Quot.sound]

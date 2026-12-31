@@ -1,0 +1,400 @@
+% !TEX program = xelatex
+% HPGen manuscript. Run XeLaTeX twice from this directory.
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=26mm,right=26mm,top=24mm,bottom=24mm,headheight=15pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}[Scale=MatchLowercase]
+\setmonofont{Latin Modern Mono}[Scale=0.93]
+\usepackage{amsmath,amssymb,mathtools,booktabs,tabularx,array,xcolor,fancyhdr}
+\usepackage[unicode,bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{132E43}
+\definecolor{accent}{HTML}{006D70}
+\definecolor{ruleink}{HTML}{9BB6BA}
+\definecolor{muted}{HTML}{405869}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={From Arithmetic Capacity Bounds to a Multiplicity-Preserving Self-Adjoint Spectral Realization of the Riemann Zeta Function and Its Regularized Determinant},
+pdfauthor={GramTraceLab},pdfsubject={Hilbert--Pólya, HPGen, Lean 4}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{ink}\textbf{GramTraceLab}\quad\color{muted} HPGen}
+\fancyhead[R]{\sffamily\footnotesize\color{accent}Analytic number theory \quad / \quad Spectral theory}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}31 December 2026 \quad · \quad Research manuscript 1.0}
+\fancyfoot[R]{\sffamily\small\bfseries\color{accent}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.8pt}\linespread{1.14}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\papersection}[1]{\clearpage\refstepcounter{section}\pdfbookmark[1]{\thesection\space #1}{s\thesection}%
+ {\sffamily\bfseries\color{accent}\Large\thesection\hspace{0.7em}\color{ink}#1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\color{accent}\bfseries\sffamily #1}\quad\ignorespaces}
+\newcommand{\thm}[1]{\par\medskip{\color{ink}\bfseries #1}\quad\ignorespaces}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\link}[2]{\href{#1}{#2}}
+\newcommand{\C}{\mathbb C}\newcommand{\R}{\mathbb R}\newcommand{\N}{\mathbb N}
+\newcommand{\Hh}{\mathcal H}\newcommand{\M}{\mathcal M}
+\newcommand{\ord}{\operatorname{ord}}\newcommand{\im}{\mathrm i}
+\newcommand{\ee}{\mathrm e}\newcommand{\dd}{\,\mathrm d}
+\newcommand{\tr}{\operatorname{Tr}}\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Res}{\operatorname*{Res}}\newcommand{\spn}{\operatorname{span}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\half}{\tfrac12}\newcommand{\vp}{\varepsilon}
+\newcommand{\gln}{\code{gln}}
+\newcommand{\G}{\Gamma_{\R}}
+\newcommand{\Zt}{\mathcal Z}
+\newcommand{\fin}{\unskip\nobreak\hfill\(\square\)\par}
+\begin{document}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 3pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{5pt}
+
+\pdfbookmark[1]{HPGen}{front}
+{\color{accent}\sffamily\bfseries\small
+ARITHMETIC AND SPECTRAL THEORY \quad / \quad FORMAL MATHEMATICS\hfill Lean 4.36.0
+\par}
+\vspace{5mm}
+{\color{ink}\bfseries\raggedright
+\fontsize{19.5}{24.5}\selectfont From Arithmetic Capacity Bounds to a\\Multiplicity-Preserving Self-Adjoint Spectral\\Realization of the Riemann Zeta Function\\and Its Regularized Determinant
+\par}
+\vspace{3mm}
+{\sffamily\color{muted}GramTraceLab \quad / \quad HPGen\par}
+\vspace{3mm}{\color{ruleink}\hrule}\vspace{3mm}
+\sub{Abstract}An arithmetic bound over the rationals yields density of the right translates of an integer counting function. Reflection of the completed zeta function then produces a positive kernel on the real axis. A marked resolvent of its difference graph locates the zeros and records their orders as spectral masses. We prove exhaustion of the mass and realize the integer orders as dimensions in a second Hilbert space. The compact inverse yields an entire regularized determinant. We also compare the input kernels of Vo, Henriksson and the present construction.
+\thm{Main theorem}Write \(\xi(s)=s(s-1)\G(s)\zeta(s)/2\), where \(\G(s)=\pi^{-s/2}\Gamma(s/2)\). The arithmetic source in Section 1 and the completion factor determine a densely defined self-adjoint operator \(B\) with a compact self-adjoint Hilbert--Schmidt inverse \(K\). For \(s\in\C,\ z=-\im(s-1/2)\),
+\begin{align}
+ s\text{ is a nontrivial zero}\ &\iff I-zK\text{ is singular}\iff z\in\sigma_p(B)=\sigma(B),\tag{1}\\
+ \dim_{\C}\ker(B-tI)&=\ord_{1/2+\im t}\zeta \qquad(t\in\R),\tag{2}\\
+ \det\nolimits_2(I-zK)&=\frac{\xi(1/2+\im z)}{\xi(1/2)} \qquad(z\in\C).\tag{3}
+\end{align}
+\sub{Logical scope}We use \texttt{Join.weilBound} at \(\mathbb Q\). The theorem has no remaining Riemann hypothesis (RH) or zero-list parameter. Translation density from the capacity bound already implies RH. A full spectral explanation of the underlying arithmetic mechanism remains open in this work. We claim no independent proof of RH.
+\sub{Two operators}Each eigenspace of the original graph \(A\) has dimension at most one. The projection mass of a marked vector recovers the integer used in constructing \(B\).
+\sub{Verification}The Lean entry point for (1)--(3) is \code{HPRelease.integerSource}. In (3) the formal assertion is an unordered product in the specified diagonal basis. Sections 9--11 give mathematical comparisons outside the Lean proof. Inner products are linear in the second argument.
+
+\papersection{The integer source and the arithmetic bound}
+In \(\Hh_0=L^2(0,\infty)\), let \(R_a\) denote right translation with zero extension and \(X\) multiplication by time. For \(t\ge0\) put
+\[
+ N=\lfloor e^{t/2}\rfloor,\qquad
+ q(t)=\tfrac12 e^{-t/4}\big[N(1-t/2)+\log(N!)\big],\qquad
+ Q(s)=\int_0^\infty q(t)e^{-st}\dd t .\tag{4}
+\]
+Extend \(q\) by zero to negative time. Integral comparison gives \(\log(N!)>N\log(N+1)-N\), hence \(q(t)>0\). The opposite comparison gives \(q(t)\ll(1+t)e^{-t/4}\). Thus \(Q\) is holomorphic for \(\Re s>-1/4\), and all time moments of \(q\) belong to \(\Hh_0\).
+\sub{Normalization}Set \(s=1/2+z\). Integrating the integer sum termwise for \(\Re s>1\) gives the following identities. Analytic continuation extends the completed identity to \(\Re s>0\).
+\[
+ Q(z/2)=\frac{s-1}{s^2}\zeta(s),\quad
+ W(z)=\tfrac14s^3\G(s),\quad F(z)=\tfrac12\xi(1/2+z)=W(z)Q(z/2).\tag{5}
+\]
+Each summand comes from the initial function \(e^{-t/4}(1-t/2)/2\) delayed by \(2\log n\) and scaled by \(n^{-1/2}\). The delay and weight contribute \(n^{-s}\) to the transform, and the initial function contributes \(1/s-1/s^2\).
+\par
+The singularity at \(s=1\) is removable. The completed functional equation gives \(F(-z)=F(z)\) and \(F(\bar z)=\overline{F(z)}\). Hence on the entire real line \(F(x)=W(|x|)Q(|x|/2)>0\). This formula specifies the real input using the integer source and the gamma factor.
+\sub{Arithmetic input}We specialize \code{Join.weilBound} in \gln{} [1] to the rationals and average over compact fibres. For every \(\delta>0\) there exist a nonzero nonnegative \(f_0\in C_c[-\delta,\delta]\) and \(C,Y\) such that the same window satisfies, for every \(y\ge Y\),
+\[
+ \sum_{p\ {\rm prime}}\log p\, f_0(\log p-y)
+ \le e^y\int_{\R} e^u f_0(u)\dd u +C e^{y/2} .\tag{6}
+\]
+Here the term capacity bound refers to (6). The height of \(p\) is \(\log p\), and normalized Haar averaging on the compact fibre preserves the main term and nontriviality. Put \(f(v)=c f_0(v+\delta)\) with \(c>0\) chosen so that \(\int e^{v/2}f(v)\dd v=1\). Its support lies in \([-2\delta,0]\). Chebyshev's bound gives \(\sum_{j\ge2}\sum_{p^j\le e^y}\log p\ll e^{y/2}\). Increasing the constant on an initial compact interval yields
+\[
+ \sum_{n\ge2}\Lambda(n) f(\log n-y)\le A_f e^y+C_f e^{y/2},\quad
+ A_f=\int e^v f(v)\dd v,\quad y\ge0 .\tag{7}
+\]
+Uniformity of \(C_f\) as the window shrinks is unnecessary. This determines the order of limits below.
+
+\papersection{From a one-sided bound to translation density}
+\thm{Lemma 1}Under (6), \(\M=\overline{\spn}_{\C}\{R_aq:a\ge0\}=\Hh_0\).
+\sub{Proof}In the algebra of locally finite convolutions on the half-line,
+\[
+ Xq=\nu*q,\qquad
+ \nu=(2e^{-t/4}-e^{t/4})\dd t
+         +2\sum_{n\ge2}\frac{\Lambda(n)}{\sqrt n}\delta_{2\log n} .\tag{8}
+\]
+Indeed \(q=D*q_0\) for \(D=\sum n^{-1/2}\delta_{2\log n}\), \(q_0(t)=e^{-t/4}(1-t/2)/2\). Apply \(\sum_{d\mid n}\Lambda(d)=\log n\) to \(D\), integrate directly for \(q_0\), and use the convolution product rule for \(X\).
+Let \(\mu\) be the probability image of \(e^{v/2}f(v)\dd v\) under \(a=-2v\), supported in \([0,4\delta]\). Write \(\beta=\mu*\nu=b(t)\dd t\). For \(t\ge4\delta\),
+\[
+ b(t)=2e^{-t/4}\int f(v)\dd v-A_f e^{t/4}
+           + e^{-t/4}\sum_n\Lambda(n)f(\log n-t/2).
+\]
+By (7), \(b_+\) is bounded. Since \(b*q=\mu*(Xq)\ge0\), we have \(b_-*q\le\|b_+\|_\infty\|q\|_1\). The positive lower bound for \(q\) on \([0,1]\) gives \(\sup_{r\ge0}|\beta|([r,r+1])<\infty\).
+\sub{Cutoff in the original norm}Assume \(X^j q\in\M\) for \(j<n\), \(n\ge1\). Take a smooth \(\chi\) equal to one on \([0,1]\) and zero on \([2,\infty)\). At fixed window let \(P_T(t)=t^{n-1}\chi(t/T)\). Translation invariance gives
+\[
+ V_T=\sum_{j<n}(P_T^{(j)}\beta)*(X^j q)/j!\in\M,\qquad
+ \|P_T(\beta*q)-V_T\|_2=O_{f,n}(T^{-1/2}).\tag{9}
+\]
+Expand \(P_T(a+u)\) at \(a\). The remainder is bounded by \(C_n u^n/T\), with only \(a\le2T\) contributing. The convolution \((|\beta|_{[0,2T]})*(X^n q)\) has \(L^1\) norm \(O(T)\) and \(L^\infty\) norm \(O(1)\) by the unit-interval bound and exponential decay. This proves (9).
+Each coefficient measure has bounded support. The Bochner integrals thus involve only translates of vectors already in \(\M\). Exponential decay of \(\mu*(Xq)\) justifies convergence in \(L^2\).
+Let \(T\to\infty\). Then \(X^{n-1}(\mu*Xq)\in\M\). Subtracting lower terms of the binomial expansion gives \(\mu*X^nq\in\M\). Now send \(\delta\downarrow0\) and use strong continuity. Thus \(X^nq\in\M\). For \(u\perp\M\) the Laplace transform of \(\bar u q\) is analytic near zero with all derivatives zero. Uniqueness and \(q>0\) give \(u=0\).\fin
+
+The binomial identity used in this induction is
+\[
+ X^{n-1}(\mu*Xq)=\mu*X^nq+
+ \sum_{j=1}^{n-1}\binom{n-1}{j}(a^j\mu)*(X^{n-j}q).
+\]
+This removes the window completely before the next induction step.
+
+\papersection{Reflection and a positive kernel}
+\thm{Lemma 2}Let \(m(x)=F'(x)/F(x)\) on \(\R\). The following kernel is positive semidefinite on every finite real sample.
+\[
+ L(x,y)=\begin{cases}
+ (m(x)+m(y))/(x+y),& x+y\ne0,\\
+ m'(x),&y=-x .
+ \end{cases}\tag{10}
+\]
+\sub{Reflected column}Use a hat for the half-line Laplace transform. For \(0<h<1/2\) set
+\[
+ f_h(t)=e^{-ht/2}q(t),\qquad
+ \widehat g_h(s)=\frac{W(2s-h)}{W(2s+h)}Q(s-h/2).
+\]
+With \(u=s+1/4-h/2\), the beta integral gives
+\[
+ \frac{W(2s-h)}{W(2s+h)}
+ =\frac{\pi^h}{\Gamma(h)}
+ \left(1-\frac{h}{u+h}\right)^3
+ \int_0^\infty e^{-ut}(1-e^{-t})^{h-1}\dd t .\tag{11}
+\]
+For \(\Re s\ge0\) the integrand is \(O(t^{h-1})\) at zero and decays exponentially at infinity. The rational factor represents the third convolution power of a unit atom minus an exponential density. Thus (11) is the transform of a finite measure. Its convolution with \(e^{ht/2}q\) gives \(g_h\in L^1\cap L^2\).
+\sub{Isometric extension}At \(s=\im r\) the transforms have the same denominator \(W(2\im r+h)\). The numerators \(F(2\im r+h)\) and \(F(2\im r-h)\) are conjugate by reflection. Plancherel makes \(R_a f_h\mapsto R_a g_h\) isometric on their span. By Lemma 1 and \(e^{-ht/2}R_a q=e^{-ha/2}R_a f_h\), the domain is dense. This gives an isometry \(V_h\) on the full space. Surjectivity is unnecessary.
+For \(x>0\) and \(e_x(t)=e^{-xt/2}\), testing on the dense family gives
+\[
+ V_h^*e_x=r_h(x)e_x,\quad r_h(x)=F(x-h)/F(x+h),\quad
+ \ip{e_x}{(I-V_hV_h^*)e_y}=\frac{2(1-r_h(x)r_h(y))}{x+y}.
+\]
+Divide this positive matrix by \(4h\). The expansion \(r_h(x)=1-2h\,m(x)+O_x(h^2)\) yields (10) on the positive half-line.
+\sub{Extension}Set \(P(z,w)=(F'(z)F(w)+F(z)F'(w))/(z+w)\). Evenness removes the antidiagonal singularity. This entire kernel equals \(F(x)L(x,y)F(y)\) on positive reals. Taking simultaneous right differences in rows and columns at zero makes every finite Taylor coefficient matrix positive. Square truncations preserve positivity. Pass to the entire series and divide by \(F(x)F(y)>0\).\fin
+
+The role of density is precise. If the translates of \(f_h\) spanned only a proper closed subspace, pairing would determine only the projection of \(r_h(x)e_x\) onto that subspace. Lemma 1 makes this projection the identity.
+
+\papersection{The difference graph and its resolvent}
+Give formal vectors the Gram matrix \(\ip{v_x}{v_y}=L(x,y)\). Quotient by the null space and complete to obtain \(\Hh\). Continuity of the kernel gives continuity of \(x\mapsto v_x\). Only these real-parameter vectors enter the graph.
+\sub{Dense domain}For \(0<x<y\), positivity gives
+\[
+ 0\le\|v_x-v_y\|^2=\frac{y-x}{x+y}
+    \left(\frac{m(x)}x-\frac{m(y)}y\right).
+\]
+The gamma recurrence and monotonicity of \(\zeta(s)\) for \(s>1\) give \(F(x+2)/F(x)\ll 1+x\) for large \(x\). The mean value theorem for \(\log F\) yields \(m(u)/u\to0\) along a sequence, hence \(\|v_x\|^2=m(x)/x\to0\). Differences span a dense subspace. On it put
+\[
+ D_0(v_x-v_y)=xv_x-yv_y,\qquad D=\overline{D_0},\qquad A=-\im D .\tag{12}
+\]
+\sub{Self-adjointness}Taking differences in both variables of \((x+y)L(x,y)=m(x)+m(y)\) yields \(\ip{D_0u}{v}+\ip{u}{D_0v}=0\). Any relation among the inputs therefore has output orthogonal to the dense set of differences. This proves well-definedness. Skew symmetry gives closability. For \(\lambda=\pm1\),
+\[
+ (\lambda-D_0)(v_\lambda-v_y)=(y-\lambda)v_y,\qquad
+ \|(\lambda-D)u\|^2=\|u\|^2+\|Du\|^2 .
+\]
+Continuity gives dense ranges, and the norm identity gives closed ranges for \(1\pm D\). For \(u\in\mathcal D(D^*)\), solve \((1-D)v=(1+D^*)u\). Then \(u-v\in\ker(1+D^*)=\{0\}\). Thus \(D^*=-D\) and \(A^*=A\), including equality of domains.
+\sub{The mark}Put \(\alpha=\|v_0\|^2=m'(0)\) and \(R(z)=\ip{v_0}{(z-\im A)^{-1}v_0}\). For real \(x\ne0\),
+\[
+ (x-D)^{-1}v_0=(v_0-v_x)/x,\qquad
+ R(x)=\alpha/x-m(x)/x^2 .
+\]
+Thus \(v_0\) is cyclic for the resolvents. Analytic continuation on the two open half-planes gives
+\[
+ \boxed{F'(z)=(\alpha z-z^2R(z))F(z),\qquad \Re z\ne0.}\tag{13}
+\]
+The real-axis identity is multiplied by \(F\) before analytic continuation. No division at a candidate complex zero occurs.
+Self-adjointness makes \(R\) holomorphic there. A zero of \(F\) of order \(k\) there would give orders \(k-1\) and at least \(k\) in (13), a contradiction. The argument retains the whole completed function.
+
+\papersection{Boundary residues and conservation of mass}
+Let \(P_t\) project onto the eigenspace of \(A\) at \(t\in\R\). Define \(w(t)=\|P_t v_0\|^2\) for every real parameter. By cyclicity \(P_t\Hh\) is spanned by \(P_t v_0\), so its dimension is at most one.
+\sub{Boundary limit}As \(u\downarrow0\), \(u(u+\im t-\im A)^{-1}\) converges strongly to \(P_t\). These contractions act identically on the eigenspace and tend to zero on the range of \(t-A\), dense in its orthogonal complement. By (13),
+\[
+ w(t)=\lim_{u\downarrow0}uR(u+\im t)
+     =\frac{\ord_{\im t}F}{t^2}
+     =\frac{\ord_{1/2+\im t}\zeta}{t^2}\quad(t\ne0),\qquad w(0)=0.\tag{14}
+\]
+Indeed \(R(z)=\alpha/z-(F'/F)(z)/z^2\) extends meromorphically. The logarithmic derivative has residue equal to the order of a zero, and \(F'/F=\alpha z+O(z^3)\) at zero. Symmetry gives \(w(-t)=w(t)\), and Bessel's inequality gives \(2\sum_{t>0}w(t)\le\alpha\).
+\thm{Lemma 3}The atoms exhaust the mass \(\alpha\). Their vectors span a dense subspace of \(\Hh\).
+\sub{Proof}Put \(S_r=\{t:|t|\le r,\ w(t)>0\}\), finite by (14) and isolation of zeros. Subtract their principal parts to form
+\[
+ H_r(z)=R(z)-\sum_{t\in S_r}\frac{w(t)}{z-\im t}.
+\]
+This is holomorphic near the closed disk. The resolvent estimate and Bessel bound give \(|\Re z|\,|H_r(z)|\le2\alpha\) off the axis. On \(|z|=r\), \(|z^2+r^2|=2r|\Re z|\). The maximum principle applied to \((z^2+r^2)H_r(z)\) gives
+\[
+ |H_r(x)|\le4\alpha/r,\quad
+ \alpha-\|v_x\|^2=xR(x)\le \sum_{t\in S_r}w(t)+4\alpha x/r
+ \qquad(0<x<r).\tag{15}
+\]
+Send \(r\to\infty\) first, then \(x\to\infty\). Equality follows. By orthogonality the closed span of the atoms contains \(v_0\). It is resolvent invariant, hence cyclicity gives density.\fin
+Thus the orthogonal decomposition and the component of the mark on every line are fixed.
+\[
+ \Hh=\mathop{\bigoplus}_{t:\,w(t)>0}\C P_t v_0,
+ \qquad v_0=\sum_{t:\,w(t)>0}P_t v_0,\qquad
+ 2\sum_{t>0} w(t)=\alpha .
+\]
+\sub{Where multiplicity resides}A double zero would still give one line for \(A\), of mass \(2/t^2\). Equation (2) requires a distinction between the mass for the original graph and the dimension for the final operator.
+
+\papersection{From marked masses to the counted operator}
+\sub{Integer recovery}For every positive real \(t\) define \(n(t)=\lfloor t^2w(t)\rfloor\) from the graph. By (14) the floor is applied to an exact integer. Put
+\[
+ \mathcal I=\{(t,j,\varepsilon):t>0,\ j\in\N,\ 0\le j<n(t),\
+                 \varepsilon=\pm1\},\qquad a_{t,j,\varepsilon}=\varepsilon t .
+\]
+Even with an ambient real index, the support of positive mass is at most countable. Conservation gives
+\[
+  \sum_{\ell\in\mathcal I}|a_\ell|^{-2}
+    =2\sum_{t>0}n(t)/t^2=2\sum_{t>0}w(t)=\alpha .\tag{16}
+\]
+\thm{Counted space}On \(\mathcal H_B=\ell^2(\mathcal I;\C)\) take the maximal multiplication operator and its inverse,
+\[
+ \mathcal D(B)=\{u:(a_\ell u_\ell)_\ell\in\mathcal H_B\},
+ \qquad (Bu)_\ell=a_\ell u_\ell,\qquad (Ku)_\ell=u_\ell/a_\ell .\tag{17}
+\]
+Finitely supported vectors form a dense subset of the domain. If \(y\in\mathcal D(B^*)\), testing each coordinate gives \((B^*y)_\ell=a_\ell y_\ell\), hence \(y\in\mathcal D(B)\). The real multiplier gives the reverse inclusion. Thus \(B^*=B\). By (16), finite-rank truncations converge to \(K\) in Hilbert--Schmidt norm. Also \(BK=I\) and \(KB|_{\mathcal D(B)}=I\).
+At any real height the eigenspace consists precisely of the finitely many matching coordinates. The two signs have equal multiplicities by evenness of \(F\). The central value is nonzero and the kernel at height zero is trivial. This proves (2) without assuming simplicity of the zeros.
+\sub{Full spectrum}For \(z\in\C\), \(B-zI=(I-zK)B\). When \(I-zK\) is invertible, \(K(I-zK)^{-1}\) is a bounded two-sided resolvent with values in \(\mathcal D(B)\). Otherwise the compact Fredholm alternative gives \(x\ne0\) with \(zKx=x\). Taking \(y=Kx\) gives \(By=zy\). Together with (13)--(14) this proves (1).
+In particular \(2\sum_{0<t\le Y}n(t)\le\alpha Y^2\) for \(Y>0\). For a finite coordinate set \(J\subset\mathcal I\), with projection \(P_J\), the exact error is
+\[
+ \|K-P_J K P_J\|_{\rm HS}^2=\alpha-\sum_{\ell\in J}|a_\ell|^{-2}.
+\]
+\sub{Scope of the construction}The graph \(A\) supplies the marked measure. The operator \(B\) realizes the recovered integers as dimensions. A multiple zero would distinguish their multiplicity functions. The kernel and masses use exact limits. We give no stable numerical reconstruction of \(n(t)\) from a finite prime table.
+
+\papersection{Regularization for the same inverse}
+Write \(\kappa_\ell=1/a_\ell\) and use the Hilbert--Schmidt regularizing factor \(E(u)=(1-u)e^u\). By (16) the unordered product below converges locally uniformly.
+\[
+ D_2(z)=\prod_{\ell\in\mathcal I} E(z\kappa_\ell)
+       =\prod_{t>0,\ w(t)>0}(1-z^2/t^2)^{n(t)} .\tag{18}
+\]
+The estimate \(E(u)=1+O(u^2)\) controls all but finitely many factors on each compact set. Pairing opposite signs gives the second formula. This fixes the normalization using only square summability.
+\sub{From atomic weights to the product}By Lemma 3 the marked resolvent at \(x>0\) is the sum over its atoms. Using (13) gives
+\[
+ \begin{aligned}
+ R(x)&=\sum_{t>0}\frac{2x\, w(t)}{x^2+t^2},\\
+ m(x)&=\alpha x-x^2R(x)
+     =\sum_{t>0}\frac{2x\,n(t)}{x^2+t^2}.
+ \end{aligned}\tag{19}
+\]
+On \([0,X]\) the last series is dominated by \(\sum 2X w(t)=X\alpha\). Termwise integration gives
+\[
+ \log\frac{F(X)}{F(0)}
+    =\sum_{t>0}n(t)\log(1+X^2/t^2)
+    =\log D_2(-\im X).
+\]
+Exponentiate and apply the identity theorem to entire functions. We obtain \(D_2(z)=F(\im z)/F(0)\), proving (3) and the main theorem.\fin
+\par
+Taking the logarithm vanishing at zero in \(|z|\,\|K\|<1\), (18) also gives the locally uniform expansion
+\[
+ \log D_2(z)=-\sum_{j\ge1}\frac{z^{2j}}{2j}\tr K^{2j},
+ \qquad \tr K^2=\alpha .
+\]
+\sub{Why one inverse suffices}If \(K,J\) are witnesses in separate existential conclusions, take \(y=Kx\in\mathcal D(B)\) for a fixed \(x\). Then \(Jx=JBy=y=Kx\). The diagonal formula, product convergence and full-plane singularity test consequently hold for the same witness. The new lemma \code{HPRelease.combine} performs this step explicitly.
+\sub{Logical order}Equation (13) locates the zeros before (18) recovers the completed function with multiplicities. Using (3) as an independent starting point for localization would overlook this dependency. The formal determinant uses the specified diagonal basis of (17).
+
+\papersection{Comparison with Vo and Henriksson}
+In his letter to Odlyzko, Pólya recalled the motivation of explaining zero locations by a real spectrum [2]. We distinguish the realization of a spectrum from the explanation of its location by comparing the arithmetic inputs, the proofs of positivity and the treatment of multiplicities.
+\sub{Vo's Jacobi route}Our comparison concerns Construction I in v3.0.0, released on 27 December 2026 [3,4]. Vo extracts moments of an arithmetic function at samples accumulating at \(1\), then uses a Jacobi operator and level projections to encode multiplicities. The compact operator represents \((H_V^2+1/4)^{-1}\), and a companion unbounded operator distinguishes signs. The lemma \code{RHBridge.window} extracts a one-sided interval bound directly from the upstream proof, leading to the required prime-sum estimate.
+\sub{Henriksson's translation route}The 28 December paper [5] builds a translation kernel from prime powers. Starting with one line per frequency, it averages rank-one operators of translated difference vectors and recovers integer threshold projections. Page 11 specifies use of proved RH and a first Riesz sum formula in the formal positivity argument. It qualifies the verification of numerical grids and some convergence rates.
+\begin{center}
+\small\renewcommand{\arraystretch}{1.26}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{Vo} & \textbf{Henriksson} & \textbf{This paper}\\
+\midrule
+Input & Prime samples and moments & Translation kernel from prime powers & Integer count and completion factor\\
+Orders & Weighted moments and levels & Rank-one averages and thresholds & Resolvent residues and integer layers\\
+Observable & Inverse shifted square & Weighted trace of translations & Regularized product of the signed inverse\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\sub{Different normalizations}The values \((1/4+t^2)^{-1}\), \(n(t)/(1/4+t^2)\) and \(1/t\) denote a compact eigenvalue, a total weight and a signed inverse eigenvalue, respectively. Passing between them requires functional calculus and a multiplicity convention.
+\sub{Scope of the contribution}Henriksson also reports earlier layering with mass \(m_\gamma/\gamma^2\) [5, p. 1]. We claim no priority for multiplicity recovery, use of upstream bounds or Lean verification. Our contribution is the specific proof joining integer-source density, reflected Gram positivity, a difference graph, conservation of marked mass and the entire product of one compact inverse. We next give explicit conversions among the three inputs.
+
+\papersection{A common Gram matrix for three inputs}
+This and the following section are paper comparisons. Let \(a>1/2,\ s=a+1/2\), and \(\psi=\Gamma'/\Gamma\). Vo's initial function [4] satisfies, by the Euler product,
+\[
+ 2aG_V(a)=\frac1s+\frac1{s-1}+\frac{\psi(s/2)-\log\pi}{2}
+                 -\sum_{n\ge2}\frac{\Lambda(n)}{n^s}=m(a).\tag{20}
+\]
+Let \(f_H\) be the even function of [5, Eq. (1)]. With \(y=e^{|t|}\), Euler's constant \(\gamma_E\) and \(0\log0=0\), its normalization is
+\[
+\begin{aligned}
+ U(y)&=1+\log y-\tfrac12\big((y+1)\log(y+1)-(y-1)\log(y-1)\big),\\
+ \sqrt y\, f_H(t)&=\sum_{n\le y}\Lambda(n)(y/n-1)-y\log y+(1+\gamma_E)y-\log(2\pi)+U(y).
+\end{aligned}
+\]
+With \(J(a)=\int_0^\infty e^{-at}f_H(t)\dd t\), the transform identity on p. 3 of [5] gives
+\[
+ m(a)=a f_H(0)+(1/4-a^2)J(a),\qquad f_H(0)=2+\gamma_E-\log(4\pi).\tag{21}
+\]
+For a direct check, integrate against \(y^{-s-1}\dd y\). The prime term gives \(-(\zeta'/\zeta)(s)/(s(s-1))\). Integrating \(U\) by parts with \(U'(y)=-\sum_{j\ge1}y^{-2j-1}/(2j+1)\) gives
+\[
+ s\int_1^\infty U(y)y^{-s-1}\dd y
+ =1-\log2-\frac{\psi(1+s/2)-\psi(3/2)}{2(s-1)} .
+\]
+The other three terms give \(-1/(s-1)^2,(1+\gamma_E)/(s-1),-\log(2\pi)/s\), respectively. Substitution proves (21).
+\thm{Comparison formula}For the signed measures \(\eta_a=\delta_0+(1/2-a)e^{-at}\dd t\) on \([0,\infty)\), and \(a,b>1/2\),
+\[
+ \boxed{L(a,b)=\frac{2aG_V(a)+2bG_V(b)}{a+b}
+    =\iint f_H(t-u)\dd\eta_a(t)\dd\eta_b(u).}\tag{22}
+\]
+\par
+Specifically, writing \(d_a=1/2-a\), the right side is
+\[
+ f_H(0)+d_a J(a)+d_b J(b)+d_a d_b\frac{J(a)+J(b)}{a+b}.
+\]
+Splitting the double exponential integral into two triangles gives \((J(a)+J(b))/(a+b)\). Expand the atom and density terms and use (21). Only absolute convergence is needed here, before any appeal to RH or positivity. In particular \(L(a,a)=2G_V(a)\).
+
+\papersection{Sampling, positivity and the single layer}
+\thm{Comparison theorem}Let \(a_n=\sqrt{1-1/(n+2)}\). The following are equivalent. First, the matrices in (22) for all finite subsets of any one tail of Vo's samples are positive semidefinite. Second, \(L\) is positive on the real line. Third, \(f_H(t-u)\) is positive on the real line. Positivity here means positive semidefiniteness.
+\sub{From samples to the full line}Scale the sampled matrices by \(F(a_n)\) on both sides to obtain samples of the entire \(P\) from Section 3. Fix \(k\). Use successive Newton divided differences of orders \(0,\dots,k\) on the same \(k+1\) consecutive nodes in rows and columns. This is a congruence. As the nodes coalesce at \(1\), Cauchy's integral formula gives the corresponding derivatives divided by factorials. All finite Taylor coefficient matrices of \(P\) at \((1,1)\) are positive. The entire series gives the second assertion. Restriction gives the converse.
+\sub{Passage to translates}The third assertion implies the first by (22). Conversely assume the second. Equation (21) and \(2m(1/2)=f_H(0)\) give a finite limit of \(J(a)\) at \(1/2\) from the right. Adjoin \(\delta_0\) to the Gram matrices of the \(\eta_a\) by taking this limit. Its pairing with \(\eta_a\) is \(f_H(0)+(1/2-a)J(a)\), and \(L(1/2,1/2)=f_H(0)\). Every finite combination of \(e^{-at}\dd t\) therefore has nonnegative quadratic form.
+The explicit bound \(|f_H(t)|\ll(1+|t|^2)e^{|t|/2}\) gives continuity on \(L^1(e^t\dd t)\). Under \(x=e^{-t}\), density of the span of \(e^{-(2+n)t}\) reduces to density of polynomials in \(L^1[0,1]\). Approximate point masses by compactly supported densities and translate any finite set into the half-line. This proves the third assertion.\fin
+\sub{Explicit unitary}Write \(c_\lambda=n(|\lambda|)/(1/4+\lambda^2)\) on distinct signed frequencies. Henriksson's single-layer translates are \((\sqrt{c_\lambda}e^{\im\lambda t})_\lambda\). The isometry from our graph to this layer is given by
+\[
+ v_a\longmapsto V(a)_\lambda
+  =\sqrt{c_\lambda}\,\frac{1/2-\im\lambda}{a-\im\lambda},\qquad a\in\R .\tag{23}
+\]
+\[
+ \ip{V(a)}{V(b)}=
+ \sum_{\lambda}\frac{n(|\lambda|)}{(a+\im\lambda)(b-\im\lambda)},\qquad
+ -\im(aV(a)-bV(b))_\lambda=\lambda(V(a)-V(b))_\lambda .
+\]
+Pairing signs in (19) verifies the Gram identity, with continuity at \(a+b=0\). Orthogonality to all \(V(a)\) gives an identically zero meromorphic series, locally uniformly convergent off its poles by (16) and Cauchy--Schwarz. Residues force every coordinate to vanish. Formula (12) becomes multiplication by \(\lambda\) under (23). Self-adjointness gives unitary equivalence.\fin
+
+\papersection{Traces and determinants after counting}
+Section 10 concerns one line per frequency. Return now to the counted \(B\). For two pure point models with the same signed frequencies and the same finite multiplicity function, matching orthonormal bases in each eigenspace gives a unitary equivalence. The squared-frequency summability condition transports the domains. This identification generally depends on the chosen bases.
+\sub{Common compact operator}Comparing Vo's pairing with our theorem leads to the positive trace-class operator
+\[
+ T=K^2(I+K^2/4)^{-1}=(B^2+I/4)^{-1}.\tag{24}
+\]
+Its eigenvalue at \(\lambda\) is \((1/4+\lambda^2)^{-1}\). By the multiplicity statements in [3,4] it is unitarily equivalent to Vo's compact operator. The translation expansion of [5, Eq. (7)] now gives
+\[
+ \tr(T e^{\im uB})=\sum_{\lambda}
+  \frac{n(|\lambda|)}{1/4+\lambda^2}e^{\im u\lambda}=f_H(u).
+ \tag{25}
+\]
+Absolute convergence follows from (16). This trace fixes the amplitude at every frequency without choosing a basis within a multiple eigenspace.
+\thm{Determinant identity}For every complex \(z\),
+\[
+ \boxed{\displaystyle
+ \det\!\left(I-(z^2+1/4)T\right)=
+ \left(\frac{D_2(z)}{D_2(\im/2)}\right)^2.}\tag{26}
+\]
+The left side is an ordinary trace-class determinant. At \(t>0\) its factor is \((1-z^2/t^2)/(1+1/(4t^2))\), repeated \(2n(t)\) times. In (18) the signs have already been paired, accounting for the square. The denominator is nonzero and absolute convergence permits regrouping.\fin
+Two normalization checks follow from (26) at \(z=0\) and (25) at \(u=0\),
+\[
+ \det(I-T/4)=\left(\frac{\xi(1/2)}{\xi(0)}\right)^2,\qquad
+ \tr T=f_H(0)=2+\gamma_E-\log(4\pi).
+\]
+\sub{Interpretation}Equation (22) compares the arithmetic inputs, (23) identifies the single layer, and (24)--(26) compare spectral functions after multiplicity recovery. Equal final spectra do not identify the proofs of positivity. In particular (26) uses the identified spectrum and supplies no independent input for positivity. These comparisons are paper proofs.
+
+\papersection{Formal scope and references}
+\sub{Original entry point}The following Lean 4.36.0 declaration applies the proved arithmetic estimate. Its type has no outstanding arithmetic hypothesis.
+\begin{quote}\small\ttfamily
+theorem assembled : HPGen.Conclusion :=\\
+\hspace*{1em}actualComplete (GaussianFoundations.Join.weilBound \(\mathbb Q\))
+\end{quote}
+\sub{Arithmetic presentation}The original conclusion uses \code{xiL}. The downstream lemma \code{HPIndependent.sourceL\_eq} reconstructs it from the integer source, real derivatives and a punctured limit on the antidiagonal, without a prior zero-location theorem. The statement \code{HPRelease.integerSource} combines kernel positivity, self-adjointness with domain, finite and exact multiplicities, product convergence and the full-plane test for one inverse. Lean's \code{centerXi} is \(F\) here. Normalization cancels the factor \(1/2\).
+\sub{Verification record}The frozen build comprises 586 upstream and 61 local modules, with compatibility edits in 72 files. Earlier kernel replay skipped 26 auxiliary entries. The recorded dependency audit found none in the target closure. We matched sources and objects against the manifest and separately compiled \code{Arithmetic}, \code{Probe} and \code{Release}. The earlier replay did not include this extension. Axiom checks report only \code{propext}, \code{Classical.choice} and \code{Quot.sound}. See the accompanying reproduction guide.
+\sub{Dependence}If \(Q(s)=0\) for \(\Re s>0\), every translate is orthogonal to \(e^{-\bar s t}\), contradicting Lemma 1. Together with (5) this shows why density already locates the zeros. The spectral construction adds the operator, domain, multiplicities and determinant. We did not rebuild the two comparison projects.
+\par
+Sections 1--7 present a mathematical proof of the checked statements, with some arguments rearranged. The truncation estimate in Section 6, logarithmic expansion in Section 7 and subsequent comparisons are paper corollaries.
+\sub{References and sources}Links identify versions and source declarations.
+\par\begingroup\small\raggedright
+\setlength{\parskip}{4pt}
+[1] \texttt{constantterm/gln}, revision \texttt{9924a353b78b}. \link{https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/GaussianModel/Foundations/Hecke/Defs.lean}{Hecke definitions} and \link{https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/GaussianModel/Foundations/Assembly/RiemannHypothesis.lean}{assembly of the Weil bound}.\par
+[2] G. Pólya and A. Odlyzko. \link{https://www-users.cse.umn.edu/~odlyzko/polya/index.html}{Correspondence on the Hilbert--Pólya conjecture}, 1981--1982.\par
+[3] M.-T. Vo. \link{https://github.com/minhtuev/hilbert-polya-lean/releases/tag/v3.0.0}{Hilbert--Pólya Lean formalization}, v3.0.0, 27 Dec 2026. Construction I, \link{https://github.com/minhtuev/hilbert-polya-lean/blob/v3.0.0/Applied/RHBridge.lean}{arithmetic bridge}.\par
+[4] M.-T. Vo. \emph{The Prime Jacobi Operator as a Spectral Corollary of the Riemann Hypothesis}. \link{https://github.com/minhtuev/hilbert-polya-lean/blob/v3.0.0/HilbertPolya/PrimeJacobi/CompactOperator.lean}{Scalar samples} and \link{https://github.com/minhtuev/hilbert-polya-lean/blob/v3.0.0/HilbertPolya/DirectSpectrum/SignedTheorem.lean}{signed spectrum}, v3.0.0.\par
+[5] A. Henriksson. \link{https://hexagonmath.org/2612.10500v1}{A Hilbert--Pólya operator for the zeros of zeta from prime powers}. Hexagon 2612.10500v1, 28 Dec 2026, pp. 1--3, 11.\par
+\endgroup
+
+\end{document}
+

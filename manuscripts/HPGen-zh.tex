@@ -1,0 +1,400 @@
+% !TEX program = xelatex
+% HPGen manuscript. Run XeLaTeX twice from this directory.
+\documentclass[UTF8,12pt,a4paper,scheme=plain,fontset=fandol]{ctexart}
+\usepackage[left=26mm,right=26mm,top=24mm,bottom=24mm,headheight=15pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}[Scale=MatchLowercase]
+\setmonofont{Latin Modern Mono}[Scale=0.93]
+\usepackage{amsmath,amssymb,mathtools,booktabs,tabularx,array,xcolor,fancyhdr}
+\usepackage[unicode,bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{132E43}
+\definecolor{accent}{HTML}{006D70}
+\definecolor{ruleink}{HTML}{9BB6BA}
+\definecolor{muted}{HTML}{405869}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+pdftitle={从算术容量界到黎曼 ζ 函数的计重自伴谱实现与正则化行列式},
+pdfauthor={GramTraceLab},pdfsubject={Hilbert--Pólya, HPGen, Lean 4}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{ink}\textbf{GramTraceLab}\quad\color{muted} HPGen}
+\fancyhead[R]{\sffamily\footnotesize\color{accent}解析数论与谱理论\quad / \quad 研究手稿}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}2026 年 12 月 31 日 \quad · \quad 研究稿 1.0}
+\fancyfoot[R]{\sffamily\small\bfseries\color{accent}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.5pt}\linespread{1.34}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\papersection}[1]{\clearpage\refstepcounter{section}\pdfbookmark[1]{\thesection\space #1}{s\thesection}%
+ {\sffamily\bfseries\color{accent}\Large\thesection\hspace{0.7em}\color{ink}#1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\color{accent}\bfseries\sffamily #1}\quad\ignorespaces}
+\newcommand{\thm}[1]{\par\medskip{\color{ink}\bfseries #1}\quad\ignorespaces}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\link}[2]{\href{#1}{#2}}
+\newcommand{\C}{\mathbb C}\newcommand{\R}{\mathbb R}\newcommand{\N}{\mathbb N}
+\newcommand{\Hh}{\mathcal H}\newcommand{\M}{\mathcal M}
+\newcommand{\ord}{\operatorname{ord}}\newcommand{\im}{\mathrm i}
+\newcommand{\ee}{\mathrm e}\newcommand{\dd}{\,\mathrm d}
+\newcommand{\tr}{\operatorname{Tr}}\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Res}{\operatorname*{Res}}\newcommand{\spn}{\operatorname{span}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\half}{\tfrac12}\newcommand{\vp}{\varepsilon}
+\newcommand{\gln}{\code{gln}}
+\newcommand{\G}{\Gamma_{\R}}
+\newcommand{\Zt}{\mathcal Z}
+\newcommand{\fin}{\unskip\nobreak\hfill\(\square\)\par}
+\begin{document}
+\setlength{\abovedisplayskip}{9pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{9pt plus 2pt minus 3pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{5pt}
+
+\pdfbookmark[1]{HPGen}{front}
+{\color{accent}\sffamily\bfseries\small
+算术与谱理论 \quad / \quad 形式化数学 \hfill Lean 4.36.0
+\par}
+\vspace{5mm}
+{\color{ink}\bfseries\raggedright
+\fontsize{22}{32}\selectfont 从算术容量界到黎曼 \(\boldsymbol\zeta\) 函数的\\计重自伴谱实现与正则化行列式
+\par}
+\vspace{3mm}
+{\sffamily\color{muted}GramTraceLab \quad / \quad HPGen\par}
+\vspace{3mm}{\color{ruleink}\hrule}\vspace{3mm}
+\sub{摘要}我们把有理数域上的算术容量界转化为半轴整数计数源的右平移稠密性。利用完成函数的反射对称性，构造实轴正半定核及其差向量图。原图闭包的标记预解矩阵元给出零点位置，并把解析重数记录为谱质量。我们证明原子质量守恒，在第二个空间中把每份整数重数展开为独立坐标。所得自伴算子的紧逆给出全平面正则化行列式。最后，我们在输入核层面比较 Vo、Henriksson 与本构造。
+\thm{主定理}设 \(\xi(s)=s(s-1)\G(s)\zeta(s)/2\)，\(\G(s)=\pi^{-s/2}\Gamma(s/2)\)。由第 1 节的算术源和完成因子可定义一个稠密定义的自伴算子 \(B\)。它有紧自伴的 Hilbert--Schmidt 逆 \(K\)，且对 \(s\in\C,\ z=-\im(s-1/2)\) 有
+\begin{align}
+ s\text{ 为非平凡零点}\ &\iff I-zK\text{ 不可逆}\iff z\in\sigma_p(B)=\sigma(B),\tag{1}\\
+ \dim_{\C}\ker(B-tI)&=\ord_{1/2+\im t}\zeta \qquad(t\in\R),\tag{2}\\
+ \det\nolimits_2(I-zK)&=\frac{\xi(1/2+\im z)}{\xi(1/2)} \qquad(z\in\C).\tag{3}
+\end{align}
+\sub{依赖范围}证明使用已形式化的 \texttt{Join.weilBound} 在 \(\mathbb Q\) 上的实例。主定理没有遗留的黎曼猜想（RH）或零点表参数。由容量界得到的平移稠密性已足以推出 RH。我们尚未完成对算术机制的完整谱解释，也不主张独立证明了 RH。
+\sub{构造要点}原图 \(A\) 的每个特征空间至多一维。本文先从标记向量的投影质量读出重数，再定义计重算子 \(B\)。两者在证明中的功能不同。
+\sub{核验范围}式 (1)--(3) 的 Lean 入口为 \code{HPRelease.integerSource}。式 (3) 在指定对角基上以无序乘积形式验证。第 9--11 节的跨模型比较为本文的纸笔推导。内积第二位线性。
+
+\papersection{整数计数源与算术容量界}
+在 \(\Hh_0=L^2(0,\infty)\) 上，以 \(R_a\) 表示左侧补零的右移，\(X\) 表示乘以时间。对 \(t\ge0\) 定义
+\[
+ N=\lfloor e^{t/2}\rfloor,\qquad
+ q(t)=\tfrac12 e^{-t/4}\big[N(1-t/2)+\log(N!)\big],\qquad
+ Q(s)=\int_0^\infty q(t)e^{-st}\dd t .\tag{4}
+\]
+函数 \(q\) 在负半轴取零。积分比较给出 \(\log(N!)>N\log(N+1)-N\)，从而 \(q(t)>0\)。相反方向的积分比较给 \(q(t)\ll(1+t)e^{-t/4}\)。故 \(Q\) 在 \(\Re s>-1/4\) 全纯，所有时间矩都属于 \(\Hh_0\)。
+\sub{归一化}令 \(s=1/2+z\)。当 \(\Re s>1\) 时，对整数求和逐项积分，得到下式。再由解析延拓把乘积恒等式延至 \(\Re s>0\)。
+\[
+ Q(z/2)=\frac{s-1}{s^2}\zeta(s),\quad
+ W(z)=\tfrac14s^3\G(s),\quad F(z)=\tfrac12\xi(1/2+z)=W(z)Q(z/2).\tag{5}
+\]
+每个整数项来自初始函数 \(e^{-t/4}(1-t/2)/2\) 延迟 \(2\log n\) 后乘以 \(n^{-1/2}\)。延迟和权重在变换侧合成 \(n^{-s}\)，初始函数的变换为 \(1/s-1/s^2\)。
+\par
+在 \(s=1\) 取可去延拓值。完整函数方程给出 \(F(-z)=F(z)\) 和 \(F(\bar z)=\overline{F(z)}\)。因此在整条实轴上，\(F(x)=W(|x|)Q(|x|/2)>0\)。这个公式给出仅使用整数源与 Gamma 因子的实轴输入。
+\sub{唯一的深层算术输入}我们使用 \gln{} 的 \code{Join.weilBound} [1] 在有理数域上经紧纤维平均得到的单侧界。对每个 \(\delta>0\)，存在非零非负 \(f_0\in C_c[-\delta,\delta]\) 以及 \(C,Y\)，使同一窗口对每个 \(y\ge Y\) 满足
+\[
+ \sum_{p\ {\rm prime}}\log p\, f_0(\log p-y)
+ \le e^y\int_{\R} e^u f_0(u)\dd u +C e^{y/2} .\tag{6}
+\]
+这里的容量界具体指 (6)。高度坐标把 \(p\) 送到 \(\log p\)，核纤维上的 Haar 概率平均保留主项及非零性。取 \(f(v)=c f_0(v+\delta)\)，\(c>0\) 使 \(\int e^{v/2}f(v)\dd v=1\)。窗口移到 \([-2\delta,0]\)。用 Chebyshev 界 \(\sum_{j\ge2}\sum_{p^j\le e^y}\log p\ll e^{y/2}\) 并增大常数覆盖紧初段，得
+\[
+ \sum_{n\ge2}\Lambda(n) f(\log n-y)\le A_f e^y+C_f e^{y/2},\quad
+ A_f=\int e^v f(v)\dd v,\quad y\ge0 .\tag{7}
+\]
+不要求 \(C_f\) 在缩窗时一致有界。此量词顺序决定下一节两个极限的次序。
+
+\papersection{从单侧界到全部平移的稠密性}
+\thm{引理 1}在 (6) 下，\(\M=\overline{\spn}_{\C}\{R_aq:a\ge0\}=\Hh_0\)。
+\sub{证明}在半轴的局部有限卷积中，有
+\[
+ Xq=\nu*q,\qquad
+ \nu=(2e^{-t/4}-e^{t/4})\dd t
+         +2\sum_{n\ge2}\frac{\Lambda(n)}{\sqrt n}\delta_{2\log n} .\tag{8}
+\]
+事实上，\(q=D*q_0\)，其中 \(D=\sum n^{-1/2}\delta_{2\log n}\)，\(q_0(t)=e^{-t/4}(1-t/2)/2\)。对 \(D\) 用 \(\sum_{d\mid n}\Lambda(d)=\log n\)，对 \(q_0\) 直接积分，再用 \(X\) 的卷积乘积律即得 (8)。
+令 \(\mu\) 是 \(e^{v/2}f(v)\dd v\) 在 \(a=-2v\) 下的像，支撑于 \([0,4\delta]\)，总质量为一。写 \(\beta=\mu*\nu=b(t)\dd t\)。当 \(t\ge4\delta\) 时
+\[
+ b(t)=2e^{-t/4}\int f(v)\dd v-A_f e^{t/4}
+           + e^{-t/4}\sum_n\Lambda(n)f(\log n-t/2).
+\]
+由 (7)，\(b_+\) 有界。因 \(b*q=\mu*(Xq)\ge0\)，有 \(b_-*q\le\|b_+\|_\infty\|q\|_1\)。利用 \(q\) 在 \([0,1]\) 的正下界得到 \(\sup_{r\ge0}|\beta|([r,r+1])<\infty\)。
+\sub{保持原范数的截断}设 \(X^j q\in\M\) 对 \(j<n\) 成立，\(n\ge1\)。取光滑 \(\chi\)，在 \([0,1]\) 为一，在 \([2,\infty)\) 为零。固定窗口，令 \(P_T(t)=t^{n-1}\chi(t/T)\)。平移不变性给出
+\[
+ V_T=\sum_{j<n}(P_T^{(j)}\beta)*(X^j q)/j!\in\M,\qquad
+ \|P_T(\beta*q)-V_T\|_2=O_{f,n}(T^{-1/2}).\tag{9}
+\]
+在 \(a\) 处展开 \(P_T(a+u)\)，余项由 \(C_n u^n/T\) 控制，仅需 \(a\le2T\)。卷积 \((|\beta|_{[0,2T]})*(X^n q)\) 的 \(L^1\) 范数为 \(O(T)\)，由单位段界及指数尾，其 \(L^\infty\) 范数为 \(O(1)\)，即得 (9)。
+这里每个系数测度都支撑在有限区间上，所以 Bochner 积分只涉及已知属于 \(\M\) 的向量的右移。取极限时，\(\mu*(Xq)\) 的指数尾保证 \(L^2\) 收敛。
+令 \(T\to\infty\)，得 \(X^{n-1}(\mu*Xq)\in\M\)。二项展开后减去已知低阶项，得 \(\mu*X^nq\in\M\)。再令 \(\delta\downarrow0\)，由强连续性得 \(X^nq\in\M\)。若 \(u\perp\M\)，则 \(\bar u q\) 的 Laplace 变换在零附近解析且全部导数为零，故由唯一性及 \(q>0\) 得 \(u=0\)。\fin
+
+归纳所用的二项展开为
+\[
+ X^{n-1}(\mu*Xq)=\mu*X^nq+
+ \sum_{j=1}^{n-1}\binom{n-1}{j}(a^j\mu)*(X^{n-j}q).
+\]
+因此在升到下一阶之前可以完全移除窗口，所得结论对原始源成立。
+
+\papersection{完整反射与正半定核}
+\thm{引理 2}令 \(m(x)=F'(x)/F(x)\)，\(x\in\R\)。下列核对任意有限实参数表均为正半定。
+\[
+ L(x,y)=\begin{cases}
+ (m(x)+m(y))/(x+y),& x+y\ne0,\\
+ m'(x),&y=-x .
+ \end{cases}\tag{10}
+\]
+\sub{反射列}用帽表示半轴 Laplace 变换。对 \(0<h<1/2\)，置
+\[
+ f_h(t)=e^{-ht/2}q(t),\qquad
+ \widehat g_h(s)=\frac{W(2s-h)}{W(2s+h)}Q(s-h/2).
+\]
+令 \(u=s+1/4-h/2\)。Beta 积分给出
+\[
+ \frac{W(2s-h)}{W(2s+h)}
+ =\frac{\pi^h}{\Gamma(h)}
+ \left(1-\frac{h}{u+h}\right)^3
+ \int_0^\infty e^{-ut}(1-e^{-t})^{h-1}\dd t .\tag{11}
+\]
+当 \(\Re s\ge0\) 时，积分核在零附近为 \(O(t^{h-1})\)，在无穷远指数衰减。有理因子对应单位原子减去指数密度的三次卷积。因此 (11) 是有限测度的变换，\(g_h\) 是该测度与 \(e^{ht/2}q\) 的卷积，属于 \(L^1\cap L^2\)。
+\sub{等距延拓}在 \(s=\im r\) 处，两列的变换有相同分母 \(W(2\im r+h)\)，分子分别为 \(F(2\im r+h)\) 与 \(F(2\im r-h)\)，由反射互为共轭。Plancherel 定理使 \(R_a f_h\mapsto R_a g_h\) 在线性包上等距。由引理 1 及 \(e^{-ht/2}R_a q=e^{-ha/2}R_a f_h\)，定义域稠密，从而得到全空间等距算子 \(V_h\)。这里并不要求满射。
+对 \(x>0\) 与 \(e_x(t)=e^{-xt/2}\)，在稠密族上配对即得
+\[
+ V_h^*e_x=r_h(x)e_x,\quad r_h(x)=F(x-h)/F(x+h),\quad
+ \ip{e_x}{(I-V_hV_h^*)e_y}=\frac{2(1-r_h(x)r_h(y))}{x+y}.
+\]
+右端矩阵正半定。除以 \(4h\)，用 \(r_h(x)=1-2h\,m(x)+O_x(h^2)\)，得 (10) 在正半轴上的正性。
+\sub{全轴延拓}令 \(P(z,w)=(F'(z)F(w)+F(z)F'(w))/(z+w)\)。偶性使反对角线可去。整核 \(P\) 在正半轴为 \(F(x)L(x,y)F(y)\)。在参数原点同时对行列取右差分，每个有限 Taylor 系数矩阵皆正半定。整级数同阶方形截断保正，取极限再除以 \(F(x)F(y)>0\)，得到全轴结论。\fin
+
+这一步使用稠密性的方式值得指出。若 \(R_a f_h\) 只张成真闭子空间，则上述配对只能确定 \(V_h^*e_x\) 与 \(r_h(x)e_x\) 在该子空间上的投影相等。引理 1 使这个投影成为恒等。
+
+\papersection{原图的自伴性与复预解方程}
+以 \(\ip{v_x}{v_y}=L(x,y)\) 规定形式向量的内积。模掉零范数向量并完备化，得到 \(\Hh\)。核连续，故 \(x\mapsto v_x\) 连续。图算子的定义只使用这些实参数向量。
+\sub{稠密定义域}由 \(\|v_x-v_y\|^2\ge0\)，对 \(0<x<y\) 有
+\[
+ 0\le\|v_x-v_y\|^2=\frac{y-x}{x+y}
+    \left(\frac{m(x)}x-\frac{m(y)}y\right).
+\]
+由 Gamma 递推及 \(\zeta(s)\) 在 \(s>1\) 上递减，\(F(x+2)/F(x)\ll 1+x\) 对大 \(x\) 成立。对 \(\log F\) 取中值，得到 \(m(u)/u\) 沿一列趋零。故 \(\|v_x\|^2=m(x)/x\to0\)。差向量张成稠密子空间，在其上令
+\[
+ D_0(v_x-v_y)=xv_x-yv_y,\qquad D=\overline{D_0},\qquad A=-\im D .\tag{12}
+\]
+\sub{自伴性}对 \((x+y)L(x,y)=m(x)+m(y)\) 在两个变量分别取差，得到 \(\ip{D_0u}{v}+\ip{u}{D_0v}=0\)。若输入的线性组合为零，候选输出就垂直于全部差向量，故定义良好。斜对称性给可闭性。对 \(\lambda=\pm1\)，
+\[
+ (\lambda-D_0)(v_\lambda-v_y)=(y-\lambda)v_y,\qquad
+ \|(\lambda-D)u\|^2=\|u\|^2+\|Du\|^2 .
+\]
+第一式与连续性说明两个值域稠密，第二式说明闭包算子的两个值域闭。故 \(1\pm D\) 均满射。给定 \(u\in\mathcal D(D^*)\)，解 \((1-D)v=(1+D^*)u\)。于是 \(u-v\in\ker(1+D^*)=\{0\}\)，故 \(D^*=-D\)，\(A^*=A\)。
+\sub{标记向量}设 \(\alpha=\|v_0\|^2=m'(0)\)，\(R(z)=\ip{v_0}{(z-\im A)^{-1}v_0}\)。对实 \(x\ne0\)，
+\[
+ (x-D)^{-1}v_0=(v_0-v_x)/x,\qquad
+ R(x)=\alpha/x-m(x)/x^2 .
+\]
+故 \(v_0\) 对预解算子族循环。在两个开半平面上分别作解析延拓，得到
+\[
+ \boxed{F'(z)=(\alpha z-z^2R(z))F(z),\qquad \Re z\ne0.}\tag{13}
+\]
+这里先把实轴等式乘以 \(F\)，再作解析延拓。因此没有在待判定的复零点处除以 \(F\)。
+由自伴性，\(R\) 在其中全纯。若 \(F\) 在其中有 \(k\) 重零点，则两侧消失阶分别为 \(k-1\) 与至少 \(k\)，矛盾。该论证处理整个完成函数。
+
+\papersection{边界留数与原子质量守恒}
+令 \(P_t\) 为 \(A\) 在实高度 \(t\) 的特征空间投影，\(w(t)=\|P_t v_0\|^2\)。对任何实数都可作此定义。循环性说明 \(P_t\Hh\) 由 \(P_t v_0\) 张成，故维数至多一。
+\sub{边界极限}当 \(u\downarrow0\)，\(u(u+\im t-\im A)^{-1}\) 强收敛到 \(P_t\)。这些压缩算子在特征空间上恒等，在 \(t-A\) 的像上趋零，该像在正交补内稠密。因此 (13) 给出
+\[
+ w(t)=\lim_{u\downarrow0}uR(u+\im t)
+     =\frac{\ord_{\im t}F}{t^2}
+     =\frac{\ord_{1/2+\im t}\zeta}{t^2}\quad(t\ne0),\qquad w(0)=0.\tag{14}
+\]
+这里用到 \(R(z)=\alpha/z-(F'/F)(z)/z^2\) 的亚纯延拓。对数导数的留数为解析重数，原点处 \(F'/F=\alpha z+O(z^3)\)。对称性给 \(w(-t)=w(t)\)，Bessel 不等式给 \(2\sum_{t>0}w(t)\le\alpha\)。
+\thm{引理 3}原子质量之和等于 \(\alpha\)，且原子向量在 \(\Hh\) 中张成稠密子空间。
+\sub{证明}设 \(S_r=\{t:|t|\le r,\ w(t)>0\}\)。由 (14) 及零点孤立性可知该集有限。减去主部后，
+\[
+ H_r(z)=R(z)-\sum_{t\in S_r}\frac{w(t)}{z-\im t}.
+\]
+\(H_r\) 在闭圆盘的邻域内全纯。因预解估计及 Bessel 界，\(|\Re z|\,|H_r(z)|\le2\alpha\) 于轴外成立。在 \(|z|=r\) 上有 \(|z^2+r^2|=2r|\Re z|\)。对 \((z^2+r^2)H_r(z)\) 用最大模原理得
+\[
+ |H_r(x)|\le4\alpha/r,\quad
+ \alpha-\|v_x\|^2=xR(x)\le \sum_{t\in S_r}w(t)+4\alpha x/r
+ \qquad(0<x<r).\tag{15}
+\]
+先令 \(r\to\infty\)，再令 \(x\to\infty\)，即得等号。由正交性，\(v_0\) 属于原子向量的闭线性包。该空间对预解算子不变，故循环性给出稠密性。\fin
+因此存在精确的正交分解，其中 \(v_0\) 在每条直线上的分量完全确定。
+\[
+ \Hh=\mathop{\bigoplus}_{t:\,w(t)>0}\C P_t v_0,
+ \qquad v_0=\sum_{t:\,w(t)>0}P_t v_0,\qquad
+ 2\sum_{t>0} w(t)=\alpha .
+\]
+\sub{重数的位置}若有二重零点，原图在对应高度上仍只给出一条直线，其质量为 \(2/t^2\)。要实现 (2)，必须区分原图的谱质量与最终算子的特征空间维数。
+
+\papersection{由标记质量恢复计重算子}
+\sub{整数恢复规则}对每个正实数 \(t\) 用原图定义 \(n(t)=\lfloor t^2w(t)\rfloor\)。由 (14)，取整作用在一个精确整数上。令
+\[
+ \mathcal I=\{(t,j,\varepsilon):t>0,\ j\in\N,\ 0\le j<n(t),\
+                 \varepsilon=\pm1\},\qquad a_{t,j,\varepsilon}=\varepsilon t .
+\]
+即使直接允许实数下标，正质量的支撑也至多可数。由质量守恒，
+\[
+  \sum_{\ell\in\mathcal I}|a_\ell|^{-2}
+    =2\sum_{t>0}n(t)/t^2=2\sum_{t>0}w(t)=\alpha .\tag{16}
+\]
+\thm{计重空间}在 \(\mathcal H_B=\ell^2(\mathcal I;\C)\) 上取最大乘法算子及其逆，
+\[
+ \mathcal D(B)=\{u:(a_\ell u_\ell)_\ell\in\mathcal H_B\},
+ \qquad (Bu)_\ell=a_\ell u_\ell,\qquad (Ku)_\ell=u_\ell/a_\ell .\tag{17}
+\]
+有限支撑向量在定义域内且稠密。若 \(y\in\mathcal D(B^*)\)，对每个坐标向量测试得 \((B^*y)_\ell=a_\ell y_\ell\)，故 \(y\in\mathcal D(B)\)。反向包含由实乘子给出，所以 \(B^*=B\)。由 (16) 可作有限秩截断在 Hilbert--Schmidt 范数中逼近 \(K\)，且 \(BK=I,\ KB|_{\mathcal D(B)}=I\)。
+每个实高度的核恰为同高度坐标组成的有限维空间。由 \(F\) 的偶性，两个符号重数相同。原点不是零点，零高度的核平凡。这就得到 (2)，而且没有假定零点单重。
+\sub{全谱识别}对 \(z\in\C\)，有 \(B-zI=(I-zK)B\)。若 \(I-zK\) 可逆，\(K(I-zK)^{-1}\) 是有界的双侧预解，像落在 \(\mathcal D(B)\)。反之，若 \(I-zK\) 不可逆，由紧算子的 Fredholm 择一定理存在 \(x\ne0\) 使 \(zKx=x\)。取 \(y=Kx\)，得 \(By=zy\)。结合 (13)--(14)，即得 (1)。
+作为直接检验，任意 \(Y>0\) 上都有 \(2\sum_{0<t\le Y}n(t)\le \alpha Y^2\)。在 \(\mathcal I\) 中取有限坐标集 \(J\) 及对应投影 \(P_J\)，得紧逆的精确截断误差
+\[
+ \|K-P_J K P_J\|_{\rm HS}^2=\alpha-\sum_{\ell\in J}|a_\ell|^{-2}.
+\]
+\sub{定义的边界}原图 \(A\) 给出带标记的谱测度，\(B\) 把标记恢复出的整数展开为维数。若存在多重零点，两者的重数函数不同。核与质量使用精确极限，本构造未提供从有限素数表稳定恢复 \(n(t)\) 的数值算法。
+
+\papersection{同一紧逆上的正则化行列式}
+令 \(\kappa_\ell=1/a_\ell\)。定义采用 Hilbert--Schmidt 正则化的标准因子 \(E(u)=(1-u)e^u\)。由 (16)，下式的无序乘积在每个紧集上一致收敛。
+\[
+ D_2(z)=\prod_{\ell\in\mathcal I} E(z\kappa_\ell)
+       =\prod_{t>0,\ w(t)>0}(1-z^2/t^2)^{n(t)} .\tag{18}
+\]
+第一式的收敛性来自 \(E(u)=1+O(u^2)\)。每个紧集上只有有限个因子不在小量范围内。第二式由合并两个符号得到，故整体归一化固定，平方可和性已足够。
+\sub{从原子读出到乘积}由引理 3，在 \(x>0\) 处把预解矩阵元分解为原子之和。利用 (13)，有
+\[
+ \begin{aligned}
+ R(x)&=\sum_{t>0}\frac{2x\, w(t)}{x^2+t^2},\\
+ m(x)&=\alpha x-x^2R(x)
+     =\sum_{t>0}\frac{2x\,n(t)}{x^2+t^2}.
+ \end{aligned}\tag{19}
+\]
+最后一式在 \([0,X]\) 上由 \(\sum 2X w(t)=X\alpha\) 控制。逐项积分得
+\[
+ \log\frac{F(X)}{F(0)}
+    =\sum_{t>0}n(t)\log(1+X^2/t^2)
+    =\log D_2(-\im X).
+\]
+两边取指数，对整函数用恒等定理，得到 \(D_2(z)=F(\im z)/F(0)\)，即 (3)。主定理证毕。\fin
+\par
+在 \(|z|\,\|K\|<1\) 内选取原点为零的对数支，由 (18) 还有局部一致收敛的展开
+\[
+ \log D_2(z)=-\sum_{j\ge1}\frac{z^{2j}}{2j}\tr K^{2j},
+ \qquad \tr K^2=\alpha .
+\]
+\sub{为何是同一个逆}若 \(K,J\) 分别是两个存在命题中的见证，固定 \(x\)，取 \(y=Kx\in\mathcal D(B)\)。那么 \(Jx=JBy=y=Kx\)。这一点允许把对角公式、乘积收敛和全平面不可逆性合并到同一个见证上。新入口 \code{HPRelease.combine} 显式执行这一合并。
+\sub{逻辑方向}式 (13) 先定位零点，式 (18) 随后按重数恢复完成函数。若反过来把 (3) 当作与零点定位无关的起始恒等式，就会遗漏该证明依赖。这里的 \(\det_2\) 只需在 (17) 指定的对角基上计算。
+
+\papersection{与 Vo 和 Henriksson 的构造对比}
+Pólya 在给 Odlyzko 的信中回忆，问题的动机是用实谱解释零点位置 [2]。为了区分谱实现与解释机制，下面分别比较三个对象的算术输入、正性证明以及重数的读法。
+\sub{Vo 的 Jacobi 路线}我们比较 2026 年 12 月 27 日公开的 v3.0.0 中第一项构造 [3,4]。Vo 在聚集于 \(1\) 的采样点提取算术函数的矩，以 Jacobi 算子和分层投影组织重数。紧算子对应 \((H_V^2+1/4)^{-1}\)，配套的无界算子区分正负频率。其 \code{RHBridge.window} 直接提取上游证明中的单侧区间估计，再得到所需素数和界。仅看文件名会忽略这一逻辑顺序。
+\sub{Henriksson 的平移路线}12 月 28 日的论文 [5] 从素数幂构成平移核。先在每个频率保留一条直线，再平均平移差向量生成的秩一算子，恢复整数阈值投影。其第 11 页说明 Lean 正性步骤使用已证明的 RH 和第一 Riesz 求和公式。数值网格与若干收敛速率的核验范围另有说明。
+\begin{center}
+\small\renewcommand{\arraystretch}{1.26}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{Vo} & \textbf{Henriksson} & \textbf{本文}\\
+\midrule
+输入 & 素数和样本与矩 & 素数幂平移核 & 整数计数与完成因子\\
+重数 & 加权矩与分级 & 秩一平均与阈值 & 预解留数与整数展开\\
+谱量 & 平移平方算子的逆 & 平移群的加权迹 & 带符号紧逆的正则化乘积\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\sub{可直接比较的量}三种方案的直接输出分别使用 \((1/4+t^2)^{-1}\)、\(n(t)/(1/4+t^2)\) 和 \(1/t\)。一个是紧算子的特征值，一个是频率的总权重，另一个是带符号的逆特征值。它们之间要经过函数演算及计重，不能把三个数当成同一谱量。
+\sub{贡献边界}Henriksson 在 [5，第 1 页] 亦追溯了质量 \(m_\gamma/\gamma^2\) 的早期分层。我们不主张首次实现计重、首次使用上游估计或首次以 Lean 验证这类结论。本文具体给出从整数源稠密性到反射 Gram、差向量图、质量守恒与同一紧逆上的全平面乘积的连续证明。下面再给出三套数据之间的可检验转换。
+
+\papersection{三套算术输入的共同 Gram 矩阵}
+本节及下一节为纸笔比较。令 \(a>1/2,\ s=a+1/2\)，\(\psi=\Gamma'/\Gamma\)。Vo 的原始函数 [4] 由 Euler 乘积给出
+\[
+ 2aG_V(a)=\frac1s+\frac1{s-1}+\frac{\psi(s/2)-\log\pi}{2}
+                 -\sum_{n\ge2}\frac{\Lambda(n)}{n^s}=m(a).\tag{20}
+\]
+令 \(f_H\) 为 Henriksson [5，式 (1)] 的偶函数。写 \(y=e^{|t|}\)，\(\gamma_E\) 为 Euler 常数，约定 \(0\log0=0\)。为避免混淆归一化，展开为
+\[
+\begin{aligned}
+ U(y)&=1+\log y-\tfrac12\big((y+1)\log(y+1)-(y-1)\log(y-1)\big),\\
+ \sqrt y\, f_H(t)&=\sum_{n\le y}\Lambda(n)(y/n-1)-y\log y+(1+\gamma_E)y-\log(2\pi)+U(y).
+\end{aligned}
+\]
+写 \(J(a)=\int_0^\infty e^{-at} f_H(t)\dd t\)。由 [5，第 3 页] 的变换公式，
+\[
+ m(a)=a f_H(0)+(1/4-a^2)J(a),\qquad f_H(0)=2+\gamma_E-\log(4\pi).\tag{21}
+\]
+可直接验证 (21)。对 \(y^{-s-1}\dd y\) 积分，素数项给 \(-(\zeta'/\zeta)(s)/(s(s-1))\)。对 \(U\) 分部积分，用 \(U'(y)=-\sum_{j\ge1}y^{-2j-1}/(2j+1)\)，得到
+\[
+ s\int_1^\infty U(y)y^{-s-1}\dd y
+ =1-\log2-\frac{\psi(1+s/2)-\psi(3/2)}{2(s-1)} .
+\]
+其余三项积分依次为 \(-1/(s-1)^2,(1+\gamma_E)/(s-1),-\log(2\pi)/s\)，代入即得。
+\thm{比较公式}取有符号测度 \(\eta_a=\delta_0+(1/2-a)e^{-at}\dd t\) 于 \([0,\infty)\)。对 \(a,b>1/2\)，
+\[
+ \boxed{L(a,b)=\frac{2aG_V(a)+2bG_V(b)}{a+b}
+    =\iint f_H(t-u)\dd\eta_a(t)\dd\eta_b(u).}\tag{22}
+\]
+\par
+具体地，令 \(d_a=1/2-a\)，则右侧为
+\[
+ f_H(0)+d_a J(a)+d_b J(b)+d_a d_b\frac{J(a)+J(b)}{a+b}.
+\]
+将双指数积分分成两个三角区域得到 \((J(a)+J(b))/(a+b)\)。展开原子与密度项，代入 (21) 即证。此比较仅用绝对收敛，不预设 RH 或核正性。特别地 \(L(a,a)=2G_V(a)\)。
+
+\papersection{采样、正性转移与单层酉对应}
+\thm{比较定理}令 \(a_n=\sqrt{1-1/(n+2)}\)。以下三条等价。第一，按 (22) 从任意固定尾段的 Vo 样本组成的所有有限矩阵均正半定。第二，\(L\) 在全实轴正半定。第三，\(f_H(t-u)\) 在全实轴正半定。
+\sub{从样本到全轴}用 \(F(a_n)\) 对样本矩阵作对角合同，得到第 3 节整核 \(P\) 的样本矩阵。固定 \(k\)，对趋向 \(1\) 的连续 \(k+1\) 个样本，同时在两变量取 \(0,\ldots,k\) 阶 Newton 差商。这是同一矩阵的行列合同变换。由 Cauchy 积分公式，任意阶差商在节点合并时趋于除以阶乘的相应导数。因此 \(P\) 在 \((1,1)\) 的所有有限 Taylor 系数矩阵正半定。用整级数即得第二条。反向为限制。
+\sub{由平移核返回}第三条经 (22) 推出第一条。反过来，设第二条成立。式 (21) 与 \(2m(1/2)=f_H(0)\) 表明 \(J(a)\) 在 \(a\downarrow1/2\) 有有限极限。故在 \(\eta_a\) 的 Gram 表中可以加入 \(\delta_0\)，因为它与 \(\eta_a\) 的配对是 \(f_H(0)+(1/2-a)J(a)\)，而 \(L(1/2,1/2)=f_H(0)\)。于是所有 \(e^{-at}\dd t\) 的有限组合也有非负二次型。
+由显式公式 \(|f_H(t)|\ll(1+|t|^2)e^{|t|/2}\)，该型在 \(L^1(e^t\dd t)\) 上连续。令 \(x=e^{-t}\)，\(e^{-(2+n)t}\) 的张成稠密性即多项式在 \(L^1[0,1]\) 的稠密性。用紧支撑密度逼近点质量，再同步平移任意有限点集到半轴，得到第三条。\fin
+\sub{显式酉对应}用 (19)，在不同有符号频率 \(\lambda\) 上记 \(c_\lambda=n(|\lambda|)/(1/4+\lambda^2)\)。Henriksson 单层的平移向量为 \((\sqrt{c_\lambda}e^{\im\lambda t})_\lambda\)。从原图到这一单层的等距映射由下式给出。
+\[
+ v_a\longmapsto V(a)_\lambda
+  =\sqrt{c_\lambda}\,\frac{1/2-\im\lambda}{a-\im\lambda},\qquad a\in\R .\tag{23}
+\]
+\[
+ \ip{V(a)}{V(b)}=
+ \sum_{\lambda}\frac{n(|\lambda|)}{(a+\im\lambda)(b-\im\lambda)},\qquad
+ -\im(aV(a)-bV(b))_\lambda=\lambda(V(a)-V(b))_\lambda .
+\]
+按两个符号配对，(19) 给出 Gram 等式，遇 (a+b=0) 取连续极限。与全部 \(V(a)\) 正交的向量给出恒零亚纯级数，由 (16) 及 Cauchy--Schwarz 在避开极点处局部一致收敛。逐个取留数，所有坐标为零。因式 (12) 在 (23) 下成为乘以 \(\lambda\)，由自伴性即得酉等价。\fin
+
+\papersection{计重后的迹与行列式换算}
+第 10 节的等价作用在每个频率一条直线的空间。现在回到计重的 \(B\)。若两套纯点模型具有相同的带符号频率与同一有限重数函数，逐个特征空间匹配正交基便得到酉等价。两侧定义域都由带频率平方权的可和性决定。这一步一般依赖基的选择。
+\sub{共同紧算子}将 Vo 的配对关系与主定理对照，考虑正迹类算子
+\[
+ T=K^2(I+K^2/4)^{-1}=(B^2+I/4)^{-1}.\tag{24}
+\]
+它在频率 \(\lambda\) 上的特征值为 \((1/4+\lambda^2)^{-1}\)。据 [3,4] 的计重结论，它与 Vo 的紧算子酉等价。再由 [5，式 (7)] 的平移展开，有
+\[
+ \tr(T e^{\im uB})=\sum_{\lambda}
+  \frac{n(|\lambda|)}{1/4+\lambda^2}e^{\im u\lambda}=f_H(u).
+ \tag{25}
+\]
+绝对收敛由 (16) 保证。这个迹把每个方向的幅度固定下来，不需要在重特征空间内部指定基。
+\thm{行列式恒等式}对任意复数 \(z\)，有
+\[
+ \boxed{\displaystyle
+ \det\!\left(I-(z^2+1/4)T\right)=
+ \left(\frac{D_2(z)}{D_2(\im/2)}\right)^2.}\tag{26}
+\]
+左端为普通迹类行列式。对每个 \(t>0\)，单个因子为 \((1-z^2/t^2)/(1+1/(4t^2))\)，出现 \(2n(t)\) 次。右端的 (18) 已将一正一负两个符号合并，故需平方。分母不为零。绝对收敛允许重排，得证。\fin
+令 \(z=0\) 和 \(u=0\) 分别代入 (26) 与 (25)，得到两项归一化检查，
+\[
+ \det(I-T/4)=\left(\frac{\xi(1/2)}{\xi(0)}\right)^2,\qquad
+ \tr T=f_H(0)=2+\gamma_E-\log(4\pi).
+\]
+\sub{解释范围}式 (22) 是在算术数据上比较核，式 (23) 识别未计重的层，式 (24)--(26) 比较计重后的谱函数。相同的最终谱并不说明三种正性证明相同。特别是 (26) 使用已识别的谱，不能充当证明正性的新算术输入。上述比较均为纸笔证明。
+
+\papersection{形式化范围与文献}
+\sub{原始入口}下列 Lean 4.36.0 声明把已证明的算术界代入，所得类型没有未解除的算术参数。
+\begin{quote}\small\ttfamily
+theorem assembled : HPGen.Conclusion :=\\
+\hspace*{1em}actualComplete (GaussianFoundations.Join.weilBound \(\mathbb Q\))
+\end{quote}
+\sub{从实轴核到整数源}原定理用 \code{xiL}。下游的 \code{HPIndependent.sourceL\_eq} 以整数源构造实轴函数，用导数及反对角线的去心极限恢复同一核，等式的证明无需先用零点定位。\code{HPRelease.integerSource} 将核正性、定义域自伴性、有限维和准确重数、同一紧逆的收敛乘积与全平面识别合并。Lean 中 \code{centerXi} 为本文的 \(F\)，归一化消去因子 \(1/2\)。
+\sub{核验记录}固定版本含 586 个上游模块和 61 个本地模块，另列 72 份兼容改动。原内核重放跳过 26 个辅助条目，依赖审查未发现根定理使用它们。本次按清单核对了源码和对象，另行编译下游的 \code{Arithmetic}、\code{Probe} 和 \code{Release}。原重放不涵盖新入口。公理查询仅报告 \code{propext}、\code{Classical.choice} 和 \code{Quot.sound}。复现方法与核验范围见同包文档。
+\sub{依赖解释}若 \(Q(s)=0\) 且 \(\Re s>0\)，则所有右平移都与 \(e^{-\bar s t}\) 正交，违反引理 1。这个简短推论及 (5) 说明稠密性已足以定位零点。形式化给出的额外内容是具体算子、定义域、重数和行列式。本文没有独立重建两份同行工程。
+\par
+第 1--7 节给出所验证结论的数学证明。正文为便于阅读重排了部分论证。第 6 节的截断误差、第 7 节的对数展开及后续同行比较均是纸笔推论。
+\sub{参考文献与源码}链接均指向固定版本或原始记录。
+\par\begingroup\small\raggedright
+\setlength{\parskip}{4pt}
+[1] \texttt{constantterm/gln}, revision \texttt{9924a353b78b}. \link{https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/GaussianModel/Foundations/Hecke/Defs.lean}{Hecke definitions} and \link{https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/GaussianModel/Foundations/Assembly/RiemannHypothesis.lean}{assembly of the Weil bound}.\par
+[2] G. Pólya and A. Odlyzko. \link{https://www-users.cse.umn.edu/~odlyzko/polya/index.html}{Correspondence on the Hilbert--Pólya conjecture}, 1981--1982.\par
+[3] M.-T. Vo. \link{https://github.com/minhtuev/hilbert-polya-lean/releases/tag/v3.0.0}{Hilbert--Pólya Lean formalization}, v3.0.0, 27 Dec 2026. Construction I, \link{https://github.com/minhtuev/hilbert-polya-lean/blob/v3.0.0/Applied/RHBridge.lean}{arithmetic bridge}.\par
+[4] M.-T. Vo. \emph{The Prime Jacobi Operator as a Spectral Corollary of the Riemann Hypothesis}. \link{https://github.com/minhtuev/hilbert-polya-lean/blob/v3.0.0/HilbertPolya/PrimeJacobi/CompactOperator.lean}{Scalar samples} and \link{https://github.com/minhtuev/hilbert-polya-lean/blob/v3.0.0/HilbertPolya/DirectSpectrum/SignedTheorem.lean}{signed spectrum}, v3.0.0.\par
+[5] A. Henriksson. \link{https://hexagonmath.org/2612.10500v1}{A Hilbert--Pólya operator for the zeros of zeta from prime powers}. Hexagon 2612.10500v1, 28 Dec 2026, pp. 1--3, 11.\par
+\endgroup
+
+\end{document}
+

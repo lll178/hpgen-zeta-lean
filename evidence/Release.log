@@ -1,0 +1,2 @@
+HPRelease.integerSource : ∃ (f : Fact (liftL HPIndependent.sourceL).PosSemidef), OneInverse (vec HPIndependent.sourceL)
+'HPRelease.integerSource' depends on axioms: [propext, Classical.choice, Quot.sound]

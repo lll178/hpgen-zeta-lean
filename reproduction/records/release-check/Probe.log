@@ -1,0 +1,5 @@
+'HPIndependent.projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HPIndependent.viaGram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HPIndependent.blockFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HPIndependent.inverseUnique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HPIndependent.allZerosCounted' depends on axioms: [propext, Classical.choice, Quot.sound]

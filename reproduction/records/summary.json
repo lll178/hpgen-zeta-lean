@@ -1,0 +1,190 @@
+{
+  "module": "GlnAssembly",
+  "union_size": 117030,
+  "union_kinds": {
+    "thm": 93063,
+    "def": 20070,
+    "ind": 1730,
+    "ctor": 1859,
+    "rec": 297,
+    "ax": 3,
+    "quot": 4,
+    "opaque": 4
+  },
+  "groups": {
+    "total": {
+      "root": "HPGen.Gln.assembled",
+      "nodes": 117028,
+      "kinds": {
+        "thm": 93061,
+        "def": 20070,
+        "ind": 1730,
+        "ctor": 1859,
+        "rec": 297,
+        "ax": 3,
+        "quot": 4,
+        "opaque": 4
+      },
+      "edges": {
+        "type": 1860272,
+        "value": 3671201,
+        "kernel": 11989
+      },
+      "modules": 3507,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "named_RH_definition_reached": false,
+      "Join_reached": true,
+      "RH_shape": [
+        "HPGen.Spectral",
+        "HPGen.Axis.spectral",
+        "HPGen.zeta_critical_all"
+      ],
+      "named_RH_review": [
+        "GaussianFoundations.Statement.IdelicRiemannHypothesis._proof_1"
+      ]
+    },
+    "Join": {
+      "root": "GaussianFoundations.Join.weilBound",
+      "nodes": 111880,
+      "kinds": {
+        "thm": 88731,
+        "def": 19375,
+        "ind": 1676,
+        "ctor": 1804,
+        "rec": 283,
+        "ax": 3,
+        "quot": 4,
+        "opaque": 4
+      },
+      "edges": {
+        "type": 1736119,
+        "value": 3415237,
+        "kernel": 11493
+      },
+      "modules": 3353,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "named_RH_definition_reached": false,
+      "Join_reached": true,
+      "RH_shape": [],
+      "named_RH_review": [
+        "GaussianFoundations.Statement.IdelicRiemannHypothesis._proof_1"
+      ]
+    },
+    "HPGen": {
+      "root": "HPGen.fromClosure",
+      "nodes": 63760,
+      "kinds": {
+        "thm": 49773,
+        "ind": 1068,
+        "def": 11534,
+        "ctor": 1160,
+        "rec": 216,
+        "ax": 3,
+        "quot": 4,
+        "opaque": 2
+      },
+      "edges": {
+        "type": 878508,
+        "value": 1584182,
+        "kernel": 7272
+      },
+      "modules": 2041,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "named_RH_definition_reached": false,
+      "Join_reached": false,
+      "RH_shape": [
+        "HPGen.Spectral",
+        "HPGen.Axis.spectral",
+        "HPGen.zeta_critical_all"
+      ],
+      "named_RH_review": []
+    },
+    "closure": {
+      "root": "HPGen.Gln.actualClosure",
+      "nodes": 75232,
+      "kinds": {
+        "thm": 58758,
+        "def": 13788,
+        "ind": 1172,
+        "ctor": 1270,
+        "rec": 235,
+        "ax": 3,
+        "quot": 4,
+        "opaque": 2
+      },
+      "edges": {
+        "type": 1035301,
+        "value": 1797107,
+        "kernel": 7970
+      },
+      "modules": 2377,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "named_RH_definition_reached": false,
+      "Join_reached": false,
+      "RH_shape": [],
+      "named_RH_review": []
+    },
+    "conditional": {
+      "root": "HPGen.Gln.actualComplete",
+      "nodes": 82890,
+      "kinds": {
+        "thm": 65284,
+        "def": 14758,
+        "ind": 1241,
+        "ctor": 1343,
+        "rec": 255,
+        "ax": 3,
+        "quot": 4,
+        "opaque": 2
+      },
+      "edges": {
+        "type": 1214383,
+        "value": 2146551,
+        "kernel": 8740
+      },
+      "modules": 2582,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "named_RH_definition_reached": false,
+      "Join_reached": false,
+      "RH_shape": [
+        "HPGen.Spectral",
+        "HPGen.Axis.spectral",
+        "HPGen.zeta_critical_all"
+      ],
+      "named_RH_review": []
+    }
+  },
+  "failures": [
+    "GaussianFoundations.Orbits.exists_pow BLOCK-review-side-module",
+    "GaussianFoundations.Statement.IdelicRiemannHypothesis._proof_1 BLOCK-review-RH-symbol"
+  ],
+  "graph_sha256": "12c4efa2b288e53e56b662b1908141f57b555fb70dbd045f5c60837bb9017269",
+  "manifest_sha256": "b22e45797ed15b41972b402712aafc3c20f96afaa48e8033a31decee50ff65ef",
+  "scripts_sha256": {
+    "Audit.lean": "343746f37478c2ca74403bdc377df4d13bd818bffd82e9891c6b69743d3f2bde",
+    "AuditTargets.lean": "da737dc0b9d7412d28b84b6067ea70f279a3883b0fc44091fd584b81ac9a45fa",
+    "report.py": "895476297ada474a5abda6fdd206673baef55ff296eed1f013e7af53daa6f277",
+    "manifest.py": "1c71dc45ca054eaea14c625828d9ee60d4bcf8fc0bf9ecbada82793eb9a0236c",
+    "RunAudit.ps1": "23d983f3757d1a28615cc85dd17f9e5532671e2ee3d9d8e56a968e4ada29d104"
+  }
+}
